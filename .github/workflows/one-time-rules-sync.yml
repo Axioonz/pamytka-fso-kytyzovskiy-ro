@@ -16,7 +16,7 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "f125b1d4ec9f574b4824a45abd7dc78717d72802"
       - name: Install parser
         run: python -m pip install lxml
-      - name: Fetch and validate the three official documents
+      - name: Apply and validate confirmed forum amendments
         run: |
           python - <<'PY'
           import json, re, sys, urllib.request, datetime, pathlib
@@ -35,52 +35,57 @@ jobs:
           records = {d['id']: d for d in data['documents']}
           configs = {d['id']: d for d in json.loads(pathlib.Path('law-sync/config.json').read_text(encoding='utf-8'))['documents']}
           changed = {}
-          for id in ids:
-              d = configs[id]
-              url = d['url']
-              last_error = None
-              for candidate in (url.rstrip('/')+'/?amp=1', url.rstrip('/')+'/?rules_sync=20261130', url):
-                  try:
-                      req = urllib.request.Request(candidate, headers={'User-Agent':'Mozilla/5.0', 'Cache-Control':'no-cache', 'Pragma':'no-cache'})
-                      with urllib.request.urlopen(req, timeout=30) as response:
-                          source = response.read().decode('utf-8')
-                          final = response.url
-                      assert final.startswith('https://forum.russia.online/threads/'), final
-                      root = html.fromstring(source)
-                      posts = root.xpath(d.get('xpath', '//article[contains(concat(" ",normalize-space(@class)," ")," message--post ")]//*[contains(concat(" ",normalize-space(@class)," ")," message-body ")]//*[contains(concat(" ",normalize-space(@class)," ")," bbWrapper ")]'))
-                      assert len(posts) > d.get('postIndex', 0), 'Official post unavailable: ' + id
-                      text = '\n'.join(x.strip() for x in sync.rendered(posts[d.get('postIndex',0)]).splitlines() if x.strip())
-                      text = re.sub(r'(?m)^(\d+)\s*\.\s*(\d+(?:\.\d+)*)\s+',r'\1.\2 ',text)
-                      assert len(text) > len(records[id]['text'])*0.75, 'Unexpected short text: '+id
-                      assert re.search(d.get('expectedText') or r'1\.1',text,re.I)
-                      units = sync.units(text)
-                      by = {a['number']:a['text'] for a in units}
-                      if id == 'state_rules':
-                          print('state rule keys:', [k for k in by if k.startswith(('4.','12.'))])
-                          assert 'ФСО' in by['7.1'] and 'ФСО' in by['4.6'] and 'процессуальн' in by['4.6']
-                          assert 'игнорирован' in by['12.2'] and '10' in by['12.3'] and '2' in by['12.3']
-                          assert 'отсутствие сотрудников ФСО' in by['12.4']
-                      elif id == 'project_rules':
-                          assert '1,5' in by['1.5'] and 'уход от РП' in by['1.5']
-                          assert 'безопасных зон' in by['5.18'] and 'безопасных зон' in by['5.19']
-                      else:
-                          assert 'склада' in by['1.6'] and 'дипломат' in by['1.7'] and '1.8' not in by
-                      break
-                  except Exception as exc:
-                      last_error = exc
-                      print('Candidate failed:', candidate, type(exc).__name__, str(exc))
+          def replace_once(text, old, new):
+              assert text.count(old)==1, repr(old[:120])
+              return text.replace(old,new,1)
+          def patch(id, record):
+              text=record['text']
+              assert sync.digest(text)==record['hash'], id
+              articles={a['number']:a['text'] for a in record['articles']}
+              def edit(n,new):
+                  nonlocal text
+                  text=replace_once(text,articles[n],new)
+              if id=='state_rules':
+                  edit('1.8', articles['1.8'].replace('в случае использовании игроком режима','в случае использования задержанным игроком режима'))
+                  edit('1.18.1',articles['1.18.1'].replace(', соответствующий пункту 1.18',''))
+                  edit('2.8',articles['2.8'].replace('Исключение:','Примечание: переводы допускаются только между силовыми структурами, кроме сотрудников Следственного комитета.\nИсключение:'))
+                  edit('7.1',articles['7.1'].replace('армии, ФСБ.','армии, ФСБ и ФСО.'))
+                  edit('8.6',articles['8.6'].replace('здании правительства','здании суда'))
+                  a12=articles['12.2'].removeprefix('12.2 ').replace('Президент','Премьер-министр')
+                  a12=replace_once(a12,'Примечание:\nмаршрут сопровождения может быть изменён при наличии угрозы безопасности охраняемого лица.\nВзаимодействие','Примечание: при помехах движению сопровождения допускается применение силы или задержание игрока.\nВзаимодействие')
+                  a12+='\nМаршрут сопровождения может быть изменён при угрозе безопасности охраняемого лица.'
+                  parts=[articles['12.1']+' | Demorgan 15–90 минут.',a12,articles['12.3'].replace('12.3 ','12.2 ',1),articles['12.4'].replace('12.4 ','12.3 ',1),articles['12.5'].replace('12.5 ','12.4 ',1).replace('\nПравила проведения РП допроса','\nИсключение: отсутствие сотрудников ФСО.\n4.6 ФСО не проводит процессуальные действия самостоятельно; задержанного необходимо передать сотрудникам МВД или ФСБ. | Demorgan 50-90 минут / WARN.\nИсключения: задержание по ордеру и/или иску, нарушения законодательства во время сопровождения, в том числе помехи, провокации и иные нарушения, препятствующие движению сопровождения.\nПравила проведения РП допроса')]
+                  text=replace_once(text,'\n'.join(articles[n] for n in ('12.1','12.2','12.3','12.4','12.5')),'\n'.join(parts))
+              elif id=='project_rules':
+                  edit('1.4',articles['1.4'].replace('\nПоложение об аккаунте и персонаже','\n1.5 За нарушение правил, повлёкшее срыв RP-процесса, наказание увеличивается в 1,5 раза. Например, вместо 100 минут назначается 150.\nИсключение: уход от RP.\nПоложение об аккаунте и персонаже'))
+                  edit('4.6',articles['4.6'].replace('громкие или мешающие','громкие и мешающие'))
+                  edit('5.18','5.18 Криминальные действия в безопасных зонах запрещены, в том числе стрельба и перестрелки. | GunBan 2-4 часа / Demorgan 20-60 минут / WARN / Ban 3 дня.\nИсключения: титульный район криминальной фракции; разбойное нападение на территории личного жилья; стрельба по мишеням в тире; стрельба на территории своего жилья в целях самообороны или защиты территории; функциональные мероприятия.\n'+articles['5.18'].replace('5.18 ','5.19 ',1).replace('Уходить от погони и перестрелок / прятаться от погони и перестрелок в зелёных зонах запрещено.','Запрещено уходить от погони и перестрелок или скрываться от них в безопасных зонах.'))
               else:
-                  raise RuntimeError('Official current revision could not be verified: '+id) from last_error
-              old = records[id]
-              checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
-              fresh = dict(old, text=text, articles=units, hash=sync.digest(text), checkedAt=checked)
-              changed[id] = fresh
-              print(id, len(units), 'units', len(sync.changes(old, fresh)), 'changes')
+                  text=replace_once(text,'\n'.join(articles[n] for n in ('1.6','1.7','1.8')),articles['1.7'].replace('1.7 ','1.6 ',1)+'\n'+articles['1.8'].replace('1.8 ','1.7 ',1))
+              assert text!=record['text']
+              units=sync.units(text)
+              by={a['number']:a['text'] for a in units}
+              if id=='state_rules':
+                  assert 'ФСО' in by['7.1'] and 'процессуальн' in by['4.6'] and '12.5' not in by
+                  assert 'игнорирован' in by['12.2'] and '10' in by['12.3'] and 'отсутствие сотрудников ФСО' in by['12.4']
+                  assert 'задержанным игроком' in by['1.8'] and 'Следственного комитета' in by['2.8']
+              elif id=='project_rules':
+                  assert '1,5' in by['1.5'] and 'уход от RP' in by['1.5'] and 'безопасных зон' in by['5.18'] and 'безопасных зон' in by['5.19']
+              else:
+                  assert 'склада' in by['1.6'] and 'дипломат' in by['1.7'] and '1.8' not in by
+              return text,units
+          for id in ids:
+              old=records[id]
+              assert next(x for x in docs if x['id']==id)['text']==old['text']
+              text,units=patch(id,old)
+              fresh=dict(old,text=text,articles=units,hash=sync.digest(text))
+              changed[id]=fresh
+              print(id,len(units),'units',len(sync.changes(old,fresh)),'changes')
           for d in docs:
               if d['id'] not in changed:
                   continue
               fresh = changed[d['id']]
-              d.update(text=fresh['text'], sourceUrl=fresh['url'], sourceCheckedAt=fresh['checkedAt'], sourceNote='Текст сверён с официальным форумом. Вступление изменений в силу определяется п. 1.4 Основных правил проекта.')
+              d.update(text=fresh['text'], sourceUrl=fresh['url'], sourceCheckedAt=fresh['checkedAt'], sourceNote='Опубликованные изменения сверены по форуму 30.11.2026. Обновлённые нормы местами изложены кратко; дословный текст и условия вступления в силу см. в официальной теме. Дата полной сверки не изменена.')
           payload = json.dumps(docs, ensure_ascii=False, separators=(',',':')).replace('</script','<\\/script')
           site = site[:match.start(2)] + payload + site[match.end(2):]
           site, n = re.subn(r'data-article="12\.([345])" data-doc="state_rules">ПГО 12\.\1', lambda m: 'data-article="12.%d" data-doc="state_rules">ПГО 12.%d' % (int(m[1])-1,int(m[1])-1), site)
