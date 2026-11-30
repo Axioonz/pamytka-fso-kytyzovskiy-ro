@@ -3543,7 +3543,7 @@ html.lx-redesign #page-home .ro-editorial .ro-about p{max-width:75ch;font-size:1
 <button data-page="process">Задержание и права</button>
 <button data-page="terms">Понятия</button>
 <button data-page="territories">Гос. территории</button>
-<button data-page="convoys">Кортежи</button>
+<button data-page="convoys">Сопровождение</button>
 <button data-page="codes">Коды</button>
 <button data-page="laws">Документы</button>
 </nav>
@@ -4601,18 +4601,28 @@ html.lx-redesign #page-home .ro-editorial .ro-about p{max-width:75ch;font-size:1
 </div>
 </section>
 <section class="page" id="page-convoys">
-<div class="section-head convoy-section-head">
-<div>
-<h2>Схемы кортежей</h2>
-<p>Схемы построения и основные правила сопровождения.</p>
-</div>
-</div>
-<div class="convoy-note">
-<span>ℹ</span>
-<p>Схемы используются как рабочая памятка. Приоритет имеют действующие нормативные акты, приказы и распоряжения.</p>
-</div>
-<div class="convoy-law-grid">
+<style id="escort-section-style">
+#page-convoys .escort-group{margin:24px 0 30px;min-width:0}
+#page-convoys .escort-group+.escort-group{border-top:1px solid var(--line);padding-top:22px}
+#page-convoys .escort-heading h3{margin:0 0 5px;font-size:clamp(17px,2vw,23px);color:var(--strong,var(--text))}
+#page-convoys .escort-heading p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+#page-convoys .convoy-law-card{min-width:0;padding:15px 16px}
+#page-convoys .convoy-law-card h3{font-size:14px;margin-bottom:7px}
+#page-convoys .convoy-law-card p{font-size:12px;line-height:1.65}
+#page-convoys .escort-schemes-title{font-size:15px;margin:20px 0 12px;color:var(--text)}
+</style>
+<div class="section-head convoy-section-head"><div><h2>Сопровождение</h2><p>Общие правила, служебный транспорт, автомобильное и пешее сопровождение охраняемых лиц.</p></div></div>
+<div class="convoy-note"><span>ℹ</span><p>Материалы предназначены для всех сотрудников ФСО РО. Приоритет имеют действующие нормативные акты, приказы и распоряжения. Специализированные материалы УЛО размещены в памятках подразделения.</p></div>
+<div class="escort-group"><div class="escort-heading"><h3>Общие правила</h3><p>Применяются при любом виде сопровождения.</p></div><div class="convoy-law-grid"><article class="convoy-law-card"><h3>Назначение сопровождения</h3><p>Сопровождение обеспечивает безопасное перемещение охраняемого лица при исполнении служебных обязанностей. Автомобильное и пешее сопровождение могут быть частями одной задачи.</p></article>
 <article class="convoy-law-card">
+<h3>Охраняемое лицо и меры безопасности</h3>
+<p>Охраняемое лицо может сообщить свои пожелания по организации охраны, но не может требовать незаконных действий. При непосредственной угрозе необходимая мера безопасности сохраняется даже при отказе охраняемого лица.</p>
+<div class="law-actions">
+<button class="open-doc" data-article="25" data-doc="fso">ст. 25 ФЗ «О ФСО»</button>
+</div>
+</article>
+<article class="convoy-law-card"><h3>Организация работы</h3><p>Старший группы распределяет обязанности. Сотрудники выполняют законные распоряжения, поддерживают служебную связь и сообщают об обстоятельствах, влияющих на выполнение задачи.</p></article></div></div>
+<div class="escort-group"><div class="escort-heading"><h3>Автомобильное сопровождение</h3><p>Перевозка охраняемых лиц и обеспечение безопасности дорожного движения.</p></div><div class="convoy-law-grid"><article class="convoy-law-card">
 <h3>Запрос и состав сопровождения</h3>
 <p>Запрос сопровождения не игнорируется. В автомобильном сопровождении допускается от 2 до 10 машин. Руководящий состав Правительства при рабочих выездах сопровождается ФСО, кроме случаев отсутствия сотрудников ФСО.</p>
 <div class="law-actions">
@@ -4629,21 +4639,10 @@ html.lx-redesign #page-home .ro-editorial .ro-about p{max-width:75ch;font-size:1
 <button class="open-doc" data-article="38" data-doc="fso">ст. 38 ФЗ «О ФСО»</button>
 </div>
 </article>
-<article class="convoy-law-card">
-<h3>Охраняемое лицо и меры безопасности</h3>
-<p>Охраняемое лицо может сообщить свои пожелания по организации охраны, но не может требовать незаконных действий. При непосредственной угрозе необходимая мера безопасности сохраняется даже при отказе охраняемого лица.</p>
-<div class="law-actions">
-<button class="open-doc" data-article="25" data-doc="fso">ст. 25 ФЗ «О ФСО»</button>
-</div>
-</article>
-<article class="convoy-law-card">
-<h3>Сопровождение на закрытой территории</h3>
-<p>Количество сопровождающих определяется задачей безопасности; обычно — не более пяти сотрудников на одно охраняемое лицо. При угрозе, нападении, эвакуации или специальном охранном мероприятии этот предел не применяется.</p>
-<div class="law-actions">
-<button class="open-doc" data-article="24" data-doc="territory">ст. 24 ФЗ о территориях</button>
-</div>
-</article>
-</div><div class="convoy-list">
+<article class="convoy-law-card"><h3>Транспорт охраняемого лица</h3><p>Представительский автомобиль ФСО, предназначенный для перевозки охраняемого лица. Конкретный автомобиль определяется назначением и действующими ведомственными документами.</p></article>
+<article class="convoy-law-card"><h3>Транспорт сопровождения</h3><p>Служебные автомобили для перевозки сотрудников ФСО. Водители проверяют исправность автомобиля, топливо и оборудование перед выездом, соблюдают ПДД и законные распоряжения старшего группы.</p></article>
+<article class="convoy-law-card"><h3>Дорожное обеспечение</h3><p>Патрульные автомобили и мотоциклы ГИБДД привлекаются для обеспечения безопасности движения. Наличие кортежа само по себе не отменяет требований законодательства.</p><div class="law-actions"><button class="open-doc" data-article="24" data-doc="fso" type="button">ст. 24 ФЗ «О ФСО»</button><button class="open-doc" data-article="38" data-doc="fso" type="button">ст. 38 ФЗ «О ФСО»</button></div></article>
+<article class="convoy-law-card"><h3>Медицинское обеспечение</h3><p>Автомобили СМП предназначены для медицинской помощи и перевозки пациентов. Участие СМП согласовывается при медицинских показаниях, необходимости медицинского обеспечения мероприятия или обоснованном запросе.</p></article></div><h4 class="escort-schemes-title">Схемы кортежей</h4><div class="convoy-list">
 <article class="convoy-card">
 <div class="convoy-card-head">
 <div>
@@ -4684,7 +4683,17 @@ html.lx-redesign #page-home .ro-editorial .ro-about p{max-width:75ch;font-size:1
 <img alt="Схема кортежа ОООГО — Особо охраняемые объекты государственной охраны" loading="lazy" src="convoy_oogo.png"/>
 </button>
 </article>
+</div></div>
+<div class="escort-group"><div class="escort-heading"><h3>Пешее сопровождение</h3><p>Сопровождение охраняемого лица при перемещении пешком, в зданиях, на территориях и во время мероприятий.</p></div><div class="convoy-law-grid"><article class="convoy-law-card">
+<h3>Сопровождение на закрытой территории</h3>
+<p>Количество сопровождающих определяется задачей безопасности; обычно — не более пяти сотрудников на одно охраняемое лицо. При угрозе, нападении, эвакуации или специальном охранном мероприятии этот предел не применяется.</p>
+<div class="law-actions">
+<button class="open-doc" data-article="24" data-doc="territory">ст. 24 ФЗ о территориях</button>
 </div>
+</article>
+<article class="convoy-law-card"><h3>Общение с гражданами</h3><p>Нельзя произвольно ограничивать общение охраняемого лица с гражданами, журналистами и представителями государственных органов. Обязательные требования предъявляются только при наличии законных оснований.</p><div class="law-actions"><button class="open-doc" data-article="35" data-doc="fso" type="button">ст. 35 ФЗ «О ФСО»</button><button class="open-doc" data-article="18" data-doc="fso" type="button">ст. 18 ФЗ «О ФСО»</button></div></article>
+<article class="convoy-law-card"><h3>Ограничения доступа и передвижения</h3><p>Охранные зоны и временные ограничения доступа применяются на предусмотренных законом основаниях, в пределах необходимых полномочий.</p><div class="law-actions"><button class="open-doc" data-article="23" data-doc="fso" type="button">ст. 23 ФЗ «О ФСО»</button><button class="open-doc" data-article="29" data-doc="fso" type="button">ст. 29 ФЗ «О ФСО»</button></div></article>
+<article class="convoy-law-card"><h3>Служебное взаимодействие</h3><p>Сотрудники поддерживают связь со старшим группы, выполняют порученные обязанности и сообщают об изменении обстановки. Не оставляют охраняемое лицо самовольно без передачи обязанностей или разрешения старшего, кроме случаев крайней необходимости.</p></article></div><h4 class="escort-schemes-title">Схема пешего сопровождения</h4><div class="convoy-list"><article class="convoy-card"><div class="convoy-card-head"><div><small>СХЕМА СОПРОВОЖДЕНИЯ</small><h3>Пешее сопровождение</h3></div><button class="convoy-open" data-convoy-src="peshee_soprovojdenie.png" data-convoy-title="Схема пешего сопровождения" type="button">Открыть крупно</button></div><button aria-label="Открыть схему пешего сопровождения крупно" class="convoy-image-button" data-convoy-src="peshee_soprovojdenie.png" data-convoy-title="Схема пешего сопровождения" type="button"><img alt="Схема пешего сопровождения" loading="lazy" src="peshee_soprovojdenie.png"/></button></article></div></div>
 </section>
 <section class="page" id="page-codes">
 <div class="section-head"><div><h2>Оперативные коды <span class="codes-secret-badge">СЕКРЕТНО</span></h2><p>Приложение № 1 к Приказу ФСО № 23 от 1 сентября 2026 г.</p></div></div>
