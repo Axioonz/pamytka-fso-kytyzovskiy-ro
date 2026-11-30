@@ -38,28 +38,39 @@ jobs:
           for id in ids:
               d = configs[id]
               url = d['url']
-              req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 (compatible; MemoRulesSync/1.0)'})
-              with urllib.request.urlopen(req, timeout=35) as response:
-                  source = response.read().decode('utf-8')
-                  final = response.url
-              assert final.startswith('https://forum.russia.online/threads/'), final
-              root = html.fromstring(source)
-              posts = root.xpath(d.get('xpath', '//article[contains(concat(" ",normalize-space(@class)," ")," message--post ")]//*[contains(concat(" ",normalize-space(@class)," ")," message-body ")]//*[contains(concat(" ",normalize-space(@class)," ")," bbWrapper ")]'))
-              assert len(posts) > d.get('postIndex', 0), 'Official post unavailable: ' + id
-              text = '\n'.join(x.strip() for x in sync.rendered(posts[d.get('postIndex',0)]).splitlines() if x.strip())
-              assert len(text) > len(records[id]['text'])*0.75, 'Unexpected short text: '+id
-              assert re.search(d.get('expectedText') or r'1\.1',text,re.I)
-              units = sync.units(text)
-              by = {a['number']:a['text'] for a in units}
-              if id == 'state_rules':
-                  assert 'ФСО' in by['7.1'] and 'ФСО' in by['4.6'] and 'процессуальн' in by['4.6']
-                  assert 'игнорирован' in by['12.2'] and '10' in by['12.3'] and '2' in by['12.3']
-                  assert 'отсутствие сотрудников ФСО' in by['12.4']
-              elif id == 'project_rules':
-                  assert '1,5' in by['1.5'] and 'уход от РП' in by['1.5']
-                  assert 'безопасных зон' in by['5.18'] and 'безопасных зон' in by['5.19']
+              last_error = None
+              for candidate in (url.rstrip('/')+'/?amp=1', url.rstrip('/')+'/?rules_sync=20261130', url):
+                  try:
+                      req = urllib.request.Request(candidate, headers={'User-Agent':'Mozilla/5.0', 'Cache-Control':'no-cache', 'Pragma':'no-cache'})
+                      with urllib.request.urlopen(req, timeout=30) as response:
+                          source = response.read().decode('utf-8')
+                          final = response.url
+                      assert final.startswith('https://forum.russia.online/threads/'), final
+                      root = html.fromstring(source)
+                      posts = root.xpath(d.get('xpath', '//article[contains(concat(" ",normalize-space(@class)," ")," message--post ")]//*[contains(concat(" ",normalize-space(@class)," ")," message-body ")]//*[contains(concat(" ",normalize-space(@class)," ")," bbWrapper ")]'))
+                      assert len(posts) > d.get('postIndex', 0), 'Official post unavailable: ' + id
+                      text = '\n'.join(x.strip() for x in sync.rendered(posts[d.get('postIndex',0)]).splitlines() if x.strip())
+                      text = re.sub(r'(?m)^(\d+)\s*\.\s*(\d+(?:\.\d+)*)\s+',r'\1.\2 ',text)
+                      assert len(text) > len(records[id]['text'])*0.75, 'Unexpected short text: '+id
+                      assert re.search(d.get('expectedText') or r'1\.1',text,re.I)
+                      units = sync.units(text)
+                      by = {a['number']:a['text'] for a in units}
+                      if id == 'state_rules':
+                          print('state rule keys:', [k for k in by if k.startswith(('4.','12.'))])
+                          assert 'ФСО' in by['7.1'] and 'ФСО' in by['4.6'] and 'процессуальн' in by['4.6']
+                          assert 'игнорирован' in by['12.2'] and '10' in by['12.3'] and '2' in by['12.3']
+                          assert 'отсутствие сотрудников ФСО' in by['12.4']
+                      elif id == 'project_rules':
+                          assert '1,5' in by['1.5'] and 'уход от РП' in by['1.5']
+                          assert 'безопасных зон' in by['5.18'] and 'безопасных зон' in by['5.19']
+                      else:
+                          assert 'склада' in by['1.6'] and 'дипломат' in by['1.7'] and '1.8' not in by
+                      break
+                  except Exception as exc:
+                      last_error = exc
+                      print('Candidate failed:', candidate, type(exc).__name__, str(exc))
               else:
-                  assert 'склада' in by['1.6'] and 'дипломат' in by['1.7'] and '1.8' not in by
+                  raise RuntimeError('Official current revision could not be verified: '+id) from last_error
               old = records[id]
               checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
               fresh = dict(old, text=text, articles=units, hash=sync.digest(text), checkedAt=checked)
