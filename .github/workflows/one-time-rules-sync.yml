@@ -1,0 +1,96 @@
+name: One-time server rules sync
+on:
+  push:
+    branches: [sync-server-rules-2026-11-30]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check original revision
+        run: test "$(git rev-parse HEAD)" = "f125b1d4ec9f574b4824a45abd7dc78717d72802"
+      - name: Install parser
+        run: python -m pip install lxml
+      - name: Fetch and validate the three official documents
+        run: |
+          python - <<'PY'
+          import json, re, sys, urllib.request, datetime, pathlib
+          from lxml import html
+          sys.path.insert(0, 'law-sync')
+          import check as sync
+          p = pathlib.Path('law-sync/data/laws.json')
+          index = pathlib.Path('index.html')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          site = index.read_text(encoding='utf-8')
+          pattern = re.compile(r'(<script[^>]*id="docsData"[^>]*>)([\s\S]*?)(</script>)')
+          match = pattern.search(site)
+          assert match
+          docs = json.loads(match.group(2))
+          ids = ('state_rules', 'project_rules', 'criminal_rules')
+          records = {d['id']: d for d in data['documents']}
+          configs = {d['id']: d for d in json.loads(pathlib.Path('law-sync/config.json').read_text(encoding='utf-8'))['documents']}
+          changed = {}
+          for id in ids:
+              d = configs[id]
+              url = d['url']
+              req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0 (compatible; MemoRulesSync/1.0)'})
+              with urllib.request.urlopen(req, timeout=35) as response:
+                  source = response.read().decode('utf-8')
+                  final = response.url
+              assert final.startswith('https://forum.russia.online/threads/'), final
+              root = html.fromstring(source)
+              posts = root.xpath(d.get('xpath', '//article[contains(concat(" ",normalize-space(@class)," ")," message--post ")]//*[contains(concat(" ",normalize-space(@class)," ")," message-body ")]//*[contains(concat(" ",normalize-space(@class)," ")," bbWrapper ")]'))
+              assert len(posts) > d.get('postIndex', 0), 'Official post unavailable: ' + id
+              text = '\n'.join(x.strip() for x in sync.rendered(posts[d.get('postIndex',0)]).splitlines() if x.strip())
+              assert len(text) > len(records[id]['text'])*0.75, 'Unexpected short text: '+id
+              assert re.search(d.get('expectedText') or r'1\.1',text,re.I)
+              units = sync.units(text)
+              by = {a['number']:a['text'] for a in units}
+              if id == 'state_rules':
+                  assert 'ФСО' in by['7.1'] and 'ФСО' in by['4.6'] and 'процессуальн' in by['4.6']
+                  assert 'игнорирован' in by['12.2'] and '10' in by['12.3'] and '2' in by['12.3']
+                  assert 'отсутствие сотрудников ФСО' in by['12.4']
+              elif id == 'project_rules':
+                  assert '1,5' in by['1.5'] and 'уход от РП' in by['1.5']
+                  assert 'безопасных зон' in by['5.18'] and 'безопасных зон' in by['5.19']
+              else:
+                  assert 'склада' in by['1.6'] and 'дипломат' in by['1.7'] and '1.8' not in by
+              old = records[id]
+              checked = datetime.datetime.now(datetime.timezone.utc).isoformat()
+              fresh = dict(old, text=text, articles=units, hash=sync.digest(text), checkedAt=checked)
+              changed[id] = fresh
+              print(id, len(units), 'units', len(sync.changes(old, fresh)), 'changes')
+          for d in docs:
+              if d['id'] not in changed:
+                  continue
+              fresh = changed[d['id']]
+              d.update(text=fresh['text'], sourceUrl=fresh['url'], sourceCheckedAt=fresh['checkedAt'], sourceNote='Текст сверён с официальным форумом. Вступление изменений в силу определяется п. 1.4 Основных правил проекта.')
+          payload = json.dumps(docs, ensure_ascii=False, separators=(',',':')).replace('</script','<\\/script')
+          site = site[:match.start(2)] + payload + site[match.end(2):]
+          site, n = re.subn(r'data-article="12\.([345])" data-doc="state_rules">ПГО 12\.\1', lambda m: 'data-article="12.%d" data-doc="state_rules">ПГО 12.%d' % (int(m[1])-1,int(m[1])-1), site)
+          assert n == 3, n
+          site, n = re.subn(r'doc:"state_rules",article:"12\.([345])",label:"ПГО 12\.\1"', lambda m:'doc:"state_rules",article:"12.%d",label:"ПГО 12.%d"' % (int(m[1])-1,int(m[1])-1), site)
+          assert n == 3, n
+          for old,new in [('ПГО п. 12.2–12.5 — сопровождение ФСО','ПГО п. 12.1–12.4 — сопровождение ФСО'),('Руководящий состав Правительства при рабочих выездах сопровождается ФСО.','Руководящий состав Правительства при рабочих выездах сопровождается ФСО, кроме случаев отсутствия сотрудников ФСО.')]:
+              assert site.count(old)==1
+              site = site.replace(old,new)
+          data['documents'] = [changed.get(d['id'],d) for d in data['documents']]
+          parsed = json.loads(pattern.search(site).group(2))
+          assert all(next(x for x in parsed if x['id']==id)['text']==changed[id]['text'] for id in ids)
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
+          index.write_text(site,encoding='utf-8')
+          PY
+      - name: Commit only verified updates to main
+        run: |
+          git diff --check
+          git diff --stat
+          git add index.html law-sync/data/laws.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update three server rule documents and related references"
+          git push origin HEAD:main
