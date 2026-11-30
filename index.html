@@ -3469,6 +3469,52 @@ html.lx-redesign #page-home .ro-editorial .ro-about p{max-width:75ch;font-size:1
 }
 @media(prefers-reduced-motion:reduce){html.lx-redesign #page-home .ro-editorial *,html.lx-redesign #page-home .ro-editorial *::before{animation:none!important;transition:none!important}}
 </style>
+<style id="ulo-memo-styles">
+#page-departments .ulo-library{margin:24px 0 8px;padding:clamp(16px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:18px;min-width:0}
+#page-departments .ulo-library.access-hidden{display:none!important}
+#page-departments .ulo-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+#page-departments .ulo-header h3{font-size:clamp(21px,2.2vw,27px);line-height:1.2;margin:6px 0 9px;letter-spacing:-.035em;color:var(--text)}
+#page-departments .ulo-header p{margin:0;max-width:65ch;font-size:13px;line-height:1.65;color:var(--muted)}
+#page-departments .ulo-header small,#page-departments .ulo-label small{font-size:10px;font-weight:750;letter-spacing:.1em;color:var(--accent)}
+#page-departments .ulo-header>span{font-size:10px;font-weight:750;letter-spacing:.06em;white-space:nowrap;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:8px;background:var(--blue2);padding:8px 10px}
+#page-departments .ulo-grid{display:grid;gap:10px}
+#page-departments .ulo-memo-card{border:1px solid var(--line);border-radius:14px;background:var(--panel2);min-width:0;overflow:hidden;transition:border-color .2s,background .2s}
+#page-departments .ulo-memo-card[open]{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--panel)}
+#page-departments .ulo-memo-card>summary{list-style:none;display:grid;grid-template-columns:48px minmax(0,1fr) auto 12px;align-items:center;gap:15px;padding:17px;cursor:pointer;transition:background .2s}
+#page-departments .ulo-memo-card>summary::-webkit-details-marker{display:none}
+#page-departments .ulo-memo-card>summary:hover{background:color-mix(in srgb,var(--accent) 5%,var(--panel2))}
+#page-departments .ulo-memo-card>summary:focus-visible,#page-departments .ulo-close:focus-visible,#page-departments .ulo-toc a:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#page-departments .ulo-number{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--blue2);color:var(--accent);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;border:1px solid color-mix(in srgb,var(--accent) 24%,var(--line))}
+#page-departments .ulo-label{display:grid;gap:5px;min-width:0}
+#page-departments .ulo-label>b{color:var(--text);font-size:16px;font-weight:750;line-height:1.35;letter-spacing:-.018em}
+#page-departments .ulo-label>span,#page-departments .ulo-count{color:var(--muted);font-size:11px;line-height:1.5}
+#page-departments .ulo-chevron{width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+#page-departments .ulo-memo-card[open] .ulo-chevron{transform:rotate(225deg)}
+#page-departments .ulo-body{padding:20px clamp(15px,3vw,28px);border-top:1px solid var(--line)}
+#page-departments .ulo-toc{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:24px;padding:14px;border:1px solid var(--line);background:var(--panel2);border-radius:12px}
+#page-departments .ulo-toc>b{flex-basis:100%;font-size:11px;font-weight:750;color:var(--muted);margin-bottom:3px}
+#page-departments .ulo-toc a{display:inline-block;border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--text);font-size:11px;text-decoration:none;line-height:1.5}
+#page-departments .ulo-toc a:hover{border-color:var(--accent);color:var(--accent)}
+#page-departments .ulo-topic{padding:18px 0;border-top:1px solid var(--line);scroll-margin-top:100px}
+#page-departments .ulo-topic h4{font-size:18px;font-weight:750;letter-spacing:-.02em;color:var(--text);margin:0 0 12px;line-height:1.35}
+#page-departments .ulo-topic h5{font-size:15px;font-weight:750;color:var(--text);margin:20px 0 8px}
+#page-departments .ulo-topic p,#page-departments .ulo-topic li{font-size:14px;line-height:1.78;color:var(--text);overflow-wrap:anywhere}
+#page-departments .ulo-topic p{margin:0 0 11px}
+#page-departments .ulo-topic p:last-child{margin-bottom:0}
+#page-departments .ulo-topic a{color:var(--accent);text-underline-offset:3px}
+#page-departments .ulo-topic ul{margin:10px 0 14px;padding-left:22px}
+#page-departments .ulo-topic li{padding-left:3px;margin:4px 0}
+#page-departments .ulo-topic li::marker{color:var(--accent)}
+#page-departments .ulo-entry{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin:8px 0}
+#page-departments .ulo-entry p{margin:0 0 4px}
+#page-departments .ulo-note{border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));border-left:3px solid var(--accent);border-radius:9px;background:color-mix(in srgb,var(--accent) 6%,var(--panel));padding:13px 15px;font-size:13px;line-height:1.7;color:var(--text);margin:15px 0}
+#page-departments .ulo-topic .ulo-source,#page-departments .ulo-topic .ulo-empty{font-size:12px;color:var(--muted)}
+#page-departments .ulo-empty{border:1px dashed var(--line);padding:12px;border-radius:9px}
+#page-departments .ulo-close{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:8px;font-size:12px;font-weight:650;cursor:pointer}
+#page-departments .ulo-close:hover{color:var(--accent);border-color:var(--accent)}
+@media(max-width:650px){#page-departments .ulo-header{flex-wrap:wrap;gap:10px}#page-departments .ulo-memo-card>summary{grid-template-columns:38px minmax(0,1fr) 10px;gap:10px;padding:13px}#page-departments .ulo-number{width:38px;height:38px;font-size:16px}#page-departments .ulo-count{display:none}#page-departments .ulo-label>b{font-size:14px}#page-departments .ulo-label>span{font-size:10px}#page-departments .ulo-body{padding:15px}#page-departments .ulo-topic p,#page-departments .ulo-topic li{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#page-departments .ulo-memo-card,#page-departments .ulo-memo-card>summary,#page-departments .ulo-chevron{transition:none}}
+</style>
 </head><body class="access-pending">
 <div aria-hidden="false" class="access-gate" id="accessGate">
 <div class="access-gate-card">
@@ -3913,7 +3959,117 @@ html.lx-redesign #page-home .ro-editorial .ro-about p{max-width:75ch;font-size:1
 
 Сотрудники УЛО не вправе самовольно оставлять охраняемое лицо, пост либо участок маршрута без передачи
 обязанностей или разрешения старшего группы, кроме случая крайней необходимости.</div>
-<div class="refs"><b>Связанные нормы</b><button class="ref-link open-doc" data-doc="fso">ст. 19–25 — охраняемые лица, объекты, мероприятия, маршрут</button><button class="ref-link open-doc" data-doc="fso">ст. 29 — временные ограничения</button><button class="ref-link open-doc" data-doc="fso">ст. 35 — личная охрана</button><button class="ref-link open-doc" data-doc="fso">ст. 38 — взаимодействие с МВД / ГИБДД</button><button class="ref-link open-doc" data-doc="territory">ст. 24 — сопровождение ФСО на территории другого органа</button><button class="ref-link open-doc" data-doc="state_rules">ПГО п. 12.1–12.4 — сопровождение ФСО</button></div></div>
+<div class="refs"><b>Связанные нормы</b><button class="ref-link open-doc" data-doc="fso">ст. 19–25 — охраняемые лица, объекты, мероприятия, маршрут</button><button class="ref-link open-doc" data-doc="fso">ст. 29 — временные ограничения</button><button class="ref-link open-doc" data-doc="fso">ст. 35 — личная охрана</button><button class="ref-link open-doc" data-doc="fso">ст. 38 — взаимодействие с МВД / ГИБДД</button><button class="ref-link open-doc" data-doc="territory">ст. 24 — сопровождение ФСО на территории другого органа</button><button class="ref-link open-doc" data-doc="state_rules">ПГО п. 12.1–12.4 — сопровождение ФСО</button></div>
+<section class="ulo-library access-hidden" data-ulo-internal aria-labelledby="ulo-library-title"><header class="ulo-header"><div><small>УПРАВЛЕНИЕ ЛИЧНОЙ ОХРАНЫ</small><h3 id="ulo-library-title">Памятки УЛО</h3><p>Служебный справочник сотрудника. Основы охраны, сопровождение, мероприятия, внештатные ситуации и автотранспорт.</p></div><span>05 МАТЕРИАЛОВ</span></header><div class="ulo-grid"><details class="ulo-memo-card" name="ulo-memo-library"><summary><span class="ulo-number">01</span><span class="ulo-label"><small>ПАМЯТКА СОТРУДНИКА</small><b>Основы государственной и личной охраны</b><span>Компетенция УЛО, охраняемые лица и полномочия</span></span><span class="ulo-count">5 разд.</span><span class="ulo-chevron" aria-hidden="true"></span></summary><div class="ulo-body"><nav class="ulo-toc" aria-label="Оглавление памятки 01"><b>Содержание</b><a href="#ulo-memo-01-1" data-ulo-jump="ulo-memo-01-1">Управление личной охраны</a><a href="#ulo-memo-01-2" data-ulo-jump="ulo-memo-01-2">Государственная охрана</a><a href="#ulo-memo-01-3" data-ulo-jump="ulo-memo-01-3">Полномочия сотрудников</a><a href="#ulo-memo-01-4" data-ulo-jump="ulo-memo-01-4">Взаимоотношения с охраняемым лицом</a><a href="#ulo-memo-01-5" data-ulo-jump="ulo-memo-01-5">Важные качества сотрудника УЛО</a></nav><section class="ulo-topic" id="ulo-memo-01-1"><h4>Управление личной охраны</h4><p>Управление личной охраны (УЛО) отвечает за безопасность охраняемых лиц. Сотрудники управления сопровождают их на автомобиле и пешком, во время рабочих выездов, посещения учреждений и участия в мероприятиях.</p>
+<p>В ходе службы сотрудники оценивают обстановку, выявляют угрозы и взаимодействуют с другими подразделениями ФСО. Порядок работы зависит от того, где находится охраняемое лицо и чем оно занимается.</p></section>
+<section class="ulo-topic" id="ulo-memo-01-2"><h4>Государственная охрана</h4><p>Государственная охрана предоставляется на постоянной или временной основе.</p>
+<p>Согласно ст. 19 <a href="https://forum.russia.online/threads/federal-nyi-zakon-o-federal-noi-sluzhbe-okhrany-ro.37709/" target="_blank" rel="noopener noreferrer">ФЗ «О Федеральной службе охраны РО»</a>, <strong>постоянной государственной охране</strong> подлежат:</p>
+<ul><li>Премьер-министр РО;</li><li>Вице-премьер-министр РО;</li><li>Председатель Государственной Думы РО;</li><li>Председатель Верховного Суда РО;</li><li>федеральные министры РО.</li></ul>
+<p><strong>Временная государственная охрана</strong> предоставляется по мотивированному решению Премьер-министра или Директора ФСО. Статья 20 закона предусматривает её предоставление следующим лицам:</p>
+<ul><li>заместители федеральных министров и руководителей высших государственных органов;</li><li>судьи, прокуроры, следователи и другие государственные служащие при наличии конкретной угрозы, связанной с исполнением обязанностей;</li><li>члены семьи охраняемого лица при наличии реальной угрозы их безопасности;</li><li>иностранные государственные представители и другие лица в связи с официальными государственными мероприятиями.</li></ul>
+<p>В решении о предоставлении временной охраны определяются её основание, объём и срок.</p>
+<aside class="ulo-note">Пункт 12.3 <a href="https://forum.russia.online/threads/pravila-gosudarstvennykh-organizatsii.11/" target="_blank" rel="noopener noreferrer">Правил государственных организаций</a> запрещает игнорировать запросы на сопровождение. Согласно п. 12.5, руководящий состав Правительства обязан выезжать по рабочим вопросам в сопровождении ФСО.</aside></section>
+<section class="ulo-topic" id="ulo-memo-01-3"><h4>Полномочия сотрудников</h4><p>Сотрудник УЛО пользуется полномочиями ФСО в пределах своей должности и поставленной задачи.</p>
+<div class="ulo-entry"><p><strong>Предъявление законных требований (ст. 26)</strong></p><p>Требование прекратить действия, создающие угрозу безопасности.</p></div>
+<div class="ulo-entry"><p><strong>Проверка документов (ст. 27)</strong></p><p>Проверка личности и права доступа в рамках установленного режима охраны.</p></div>
+<div class="ulo-entry"><p><strong>Досмотр (ст. 28)</strong></p><p>Проводится с согласия лица при входе или въезде на охраняемый объект либо мероприятие.</p></div>
+<div class="ulo-entry"><p><strong>Ограничение доступа и движения (ст. 29)</strong></p><p>Допускается в установленной охранной зоне для предотвращения конкретной угрозы или безопасного перемещения охраняемого лица.</p></div>
+<div class="ulo-entry"><p><strong>Задержание (ст. 30)</strong></p><p>Допускается при наличии основания, предусмотренного законом.</p></div>
+<div class="ulo-entry"><p><strong>Применение физической силы и специальных средств (ст. 31)</strong></p><p>Допускается на установленных законом основаниях, если ненасильственные способы не позволяют выполнить законную задачу. Применяемая сила должна соответствовать характеру угрозы.</p></div>
+<div class="ulo-entry"><p><strong>Применение огнестрельного оружия (ст. 32)</strong></p><p>Допускается при непосредственной угрозе жизни или тяжкого вреда здоровью в предусмотренных законом случаях.</p></div>
+<p class="ulo-source">Указанные статьи относятся к ФЗ «О Федеральной службе охраны РО».</p>
+<p>Статья 6 ФЗ «О ФСО РО» ограничивает компетенцию службы задачами государственной охраны. Обычное патрулирование города, систематический дорожный контроль и расследование преступлений общей подследственности относятся к работе других ведомств.</p></section>
+<section class="ulo-topic" id="ulo-memo-01-4"><h4>Взаимоотношения с охраняемым лицом</h4><p>Сотрудники УЛО учитывают рабочие задачи и пожелания охраняемого лица. При этом решения по вопросам безопасности принимаются в пределах полномочий ФСО.</p>
+<p>Согласно ст. 25 ФЗ «О ФСО РО», охраняемое лицо может высказывать пожелания по организации охраны и отказываться от отдельных мер безопасности с учётом установленных законом ограничений.</p>
+<p>Если охраняемое лицо требует задержать гражданина, провести обыск или ограничить доступ, сотрудник оценивает законность требования. Использование ФСО для разрешения личных конфликтов и ограничения прав граждан без законного основания запрещено ст. 7 ФЗ «О ФСО РО».</p></section>
+<section class="ulo-topic" id="ulo-memo-01-5"><h4>Важные качества сотрудника УЛО</h4><ul><li><strong>Внимательность.</strong> Оценка обстановки и своевременное выявление угроз.</li><li><strong>Сдержанность.</strong> Спокойное поведение при конфликтах и провокациях.</li><li><strong>Самостоятельность.</strong> Принятие решений в пределах своих полномочий.</li><li><strong>Ответственность.</strong> Понимание последствий собственных действий.</li><li><strong>Дисциплинированность.</strong> Соблюдение субординации и согласованная работа с коллегами.</li><li><strong>Правовая грамотность.</strong> Знание законодательства и оснований для применения служебных полномочий.</li></ul></section><button type="button" class="ulo-close" data-ulo-close>Свернуть памятку</button></div></details>
+<details class="ulo-memo-card" name="ulo-memo-library"><summary><span class="ulo-number">02</span><span class="ulo-label"><small>ПАМЯТКА СОТРУДНИКА</small><b>Организация личной охраны и пешего сопровождения</b><span>Закрытые территории, граждане и служебная связь</span></span><span class="ulo-count">4 разд.</span><span class="ulo-chevron" aria-hidden="true"></span></summary><div class="ulo-body"><nav class="ulo-toc" aria-label="Оглавление памятки 02"><b>Содержание</b><a href="#ulo-memo-02-1" data-ulo-jump="ulo-memo-02-1">Сопровождение на закрытых территориях</a><a href="#ulo-memo-02-2" data-ulo-jump="ulo-memo-02-2">Взаимодействие с гражданами</a><a href="#ulo-memo-02-3" data-ulo-jump="ulo-memo-02-3">Служебное взаимодействие</a><a href="#ulo-memo-02-4" data-ulo-jump="ulo-memo-02-4">Схемы сопровождения</a></nav><section class="ulo-topic" id="ulo-memo-02-1"><h4>Сопровождение на закрытых территориях</h4><p>Согласно ст. 24 <a href="https://forum.russia.online/threads/federal-nyi-zakon-o-gosudarstvennykh-territoriyakh-ro.37629/" target="_blank" rel="noopener noreferrer">ФЗ «О государственных территориях РО»</a>, на закрытую территорию допускается столько сопровождающих, сколько требуется для обеспечения безопасности, но обычно не более пяти сотрудников на одно охраняемое лицо.</p>
+<aside class="ulo-note">Ограничение численности не применяется при установленной угрозе, нападении, эвакуации или проведении специального охранного мероприятия.</aside></section>
+<section class="ulo-topic" id="ulo-memo-02-2"><h4>Взаимодействие с гражданами</h4><p>Во время сопровождения охраняемое лицо может общаться с гражданами, журналистами и представителями государственных органов. Статья 35 ФЗ «О ФСО РО» запрещает произвольно ограничивать такое общение.</p>
+<p>Если сотрудник предъявляет гражданину обязательное требование, для этого должно быть законное основание. При открытом предъявлении обязательного требования сотрудник по просьбе гражданина представляется и предъявляет служебное удостоверение с учётом исключений, предусмотренных ст. 18 ФЗ «О ФСО РО».</p>
+<p>Установление охранных зон, ограничение доступа и передвижения регулируются ст. 23 и 29 ФЗ «О ФСО РО».</p></section>
+<section class="ulo-topic" id="ulo-memo-02-3"><h4>Служебное взаимодействие</h4><p>В ходе сопровождения сотрудники выполняют порученные задачи, поддерживают связь со старшим группы и сообщают ему об изменении обстановки.</p>
+<p>По рации сотрудники кратко сообщают о том, что связано с сопровождением. Организационные вопросы, которые могут подождать, обсуждаются после завершения задачи.</p>
+<aside class="ulo-note">Статья 13 Внутреннего устава ФСО РО запрещает самовольно оставлять охраняемое лицо без передачи обязанностей или разрешения старшего группы, кроме случаев крайней необходимости.</aside></section>
+<section class="ulo-topic" id="ulo-memo-02-4"><h4>Схемы сопровождения</h4><p class="ulo-empty">Схемы пока не добавлены.</p></section><button type="button" class="ulo-close" data-ulo-close>Свернуть памятку</button></div></details>
+<details class="ulo-memo-card" name="ulo-memo-library"><summary><span class="ulo-number">03</span><span class="ulo-label"><small>ПАМЯТКА СОТРУДНИКА</small><b>Организация охраны мероприятий</b><span>Подготовка, режим доступа и взаимодействие ведомств</span></span><span class="ulo-count">7 разд.</span><span class="ulo-chevron" aria-hidden="true"></span></summary><div class="ulo-body"><nav class="ulo-toc" aria-label="Оглавление памятки 03"><b>Содержание</b><a href="#ulo-memo-03-1" data-ulo-jump="ulo-memo-03-1">Государственные мероприятия</a><a href="#ulo-memo-03-2" data-ulo-jump="ulo-memo-03-2">Виды мероприятий</a><a href="#ulo-memo-03-3" data-ulo-jump="ulo-memo-03-3">Подготовка к мероприятию</a><a href="#ulo-memo-03-4" data-ulo-jump="ulo-memo-03-4">Распределение обязанностей</a><a href="#ulo-memo-03-5" data-ulo-jump="ulo-memo-03-5">Пропускной режим</a><a href="#ulo-memo-03-6" data-ulo-jump="ulo-memo-03-6">Межведомственное взаимодействие</a><a href="#ulo-memo-03-7" data-ulo-jump="ulo-memo-03-7">Работа во время мероприятия</a></nav><section class="ulo-topic" id="ulo-memo-03-1"><h4>Государственные мероприятия</h4><p>На государственных мероприятиях ФСО отвечает за безопасность в рамках установленного режима охраны. УЛО занимается личной охраной участников, которым предоставлена государственная охрана. Работу сотрудников согласуют с организаторами мероприятия.</p>
+<p>Согласно ст. 22 ФЗ «О ФСО РО», к охраняемым государственным мероприятиям относятся официальные мероприятия с участием Премьер-министра РО и мероприятия, в отношении которых Директор ФСО установил режим государственной охраны.</p></section>
+<section class="ulo-topic" id="ulo-memo-03-2"><h4>Виды мероприятий</h4><ul><li><strong>Официальные встречи</strong></li><li><strong>Рабочие визиты</strong></li><li><strong>Публичные выступления</strong></li><li><strong>Государственные заседания</strong></li><li><strong>Массовые мероприятия</strong></li><li><strong>Торжественные мероприятия</strong></li></ul>
+<p>При рабочих визитах сотрудники взаимодействуют с руководством учреждения, на заседаниях учитывают установленный регламент. При публичных выступлениях учитывается присутствие граждан и журналистов. На массовых мероприятиях может потребоваться участие нескольких ведомств.</p></section>
+<section class="ulo-topic" id="ulo-memo-03-3"><h4>Подготовка к мероприятию</h4><p>При подготовке нужно знать место проведения, программу, состав участников и режим доступа. Порядок работы сотрудников ФСО и меры безопасности согласовываются с организаторами.</p>
+<p>Статья 36 ФЗ «О ФСО РО» разрешает предварительно осматривать место проведения охраняемого мероприятия.</p></section>
+<section class="ulo-topic" id="ulo-memo-03-4"><h4>Распределение обязанностей</h4><ul><li><strong>Старший группы</strong> организует работу задействованных подразделений ФСО в пределах порученной ему задачи.</li></ul>
+<ul><li><strong>Сотрудники УЛО</strong> обеспечивают личную охрану и сопровождение охраняемых лиц.</li></ul>
+<ul><li><strong>Сотрудники других подразделений ФСО</strong> выполняют задачи, предусмотренные уставом и законными распоряжениями своего руководства или уполномоченного старшего группы.</li></ul></section>
+<section class="ulo-topic" id="ulo-memo-03-5"><h4>Пропускной режим</h4><p>Порядок доступа определяется режимом территории и установленными мерами безопасности.</p>
+<p>Статьи 22, 23 и 36 ФЗ «О ФСО РО» предусматривают возможность введения пропускного режима, временных ограничений и запрета на пронос определённых предметов.</p>
+<p>Досмотр при входе проводится с согласия гражданина. При отказе от досмотра гражданин не допускается на мероприятие. Ограничения прекращаются после его окончания либо когда необходимость в них отпадает.</p></section>
+<section class="ulo-topic" id="ulo-memo-03-6"><h4>Межведомственное взаимодействие</h4><div class="ulo-entry"><p><strong>Федеральная служба охраны (ФСО)</strong></p><p>Государственная охрана и обеспечение личной безопасности охраняемых лиц.</p></div>
+<div class="ulo-entry"><p><strong>Министерство внутренних дел (МВД)</strong></p><p>Охрана общественного порядка, пресечение правонарушений и содействие в задержании лиц в пределах компетенции полиции.</p></div>
+<div class="ulo-entry"><p><strong>Государственная инспекция безопасности дорожного движения (ГИБДД)</strong></p><p>Обеспечение безопасности дорожного движения, его регулирование и временное ограничение при проведении мероприятий.</p></div>
+<div class="ulo-entry"><p><strong>Федеральная служба безопасности (ФСБ)</strong></p><p>Контрразведывательное, антитеррористическое и оперативно-розыскное обеспечение при наличии угроз государственной безопасности.</p></div>
+<div class="ulo-entry"><p><strong>Вооружённые Силы (ВС)</strong></p><p>Содействие ФСО при проведении мероприятий на военных объектах, при чрезвычайном или военном положении и в иных предусмотренных законом случаях.</p></div>
+<div class="ulo-entry"><p><strong>Скорая медицинская помощь (СМП)</strong></p><p>Медицинское обеспечение мероприятия и оказание помощи охраняемым лицам и другим пострадавшим.</p></div>
+<p>Состав задействованных ведомств зависит от характера мероприятия. Каждое ведомство выполняет задачи в пределах своих полномочий.</p>
+<p class="ulo-source">ФЗ «О ФСО РО», ст. 10, 37–40.</p></section>
+<section class="ulo-topic" id="ulo-memo-03-7"><h4>Работа во время мероприятия</h4><p>Сотрудники УЛО учитывают программу мероприятия, в том числе встречи, выступления и общение охраняемого лица с участниками.</p>
+<p>При работе с журналистами сотрудники руководствуются правилами доступа и предусмотренными законом ограничениями. Об изменении программы, организационных вопросах и происшествиях сообщают старшему группы.</p></section><button type="button" class="ulo-close" data-ulo-close>Свернуть памятку</button></div></details>
+<details class="ulo-memo-card" name="ulo-memo-library"><summary><span class="ulo-number">04</span><span class="ulo-label"><small>ПАМЯТКА СОТРУДНИКА</small><b>Действия при внештатных ситуациях</b><span>Законность требований, конфликтные ситуации и угрозы</span></span><span class="ulo-count">3 разд.</span><span class="ulo-chevron" aria-hidden="true"></span></summary><div class="ulo-body"><nav class="ulo-toc" aria-label="Оглавление памятки 04"><b>Содержание</b><a href="#ulo-memo-04-1" data-ulo-jump="ulo-memo-04-1">Незаконное требование охраняемого лица</a><a href="#ulo-memo-04-2" data-ulo-jump="ulo-memo-04-2">Провокации и конфликтные ситуации</a><a href="#ulo-memo-04-3" data-ulo-jump="ulo-memo-04-3">Непосредственная угроза охраняемому лицу</a></nav><section class="ulo-topic" id="ulo-memo-04-1"><h4>Незаконное требование охраняемого лица</h4><p>Если охраняемое лицо требует задержать гражданина, провести обыск или ограничить его права, сотрудник выясняет, есть ли для этого законное основание. Если оснований нет, сотрудник отказывается выполнять требование и объясняет причину.</p></section>
+<section class="ulo-topic" id="ulo-memo-04-2"><h4>Провокации и конфликтные ситуации</h4><p>При возникновении конфликта сотрудник УЛО оценивает действия обеих сторон. Дальнейшие меры зависят от того, есть ли признаки правонарушения, помехи сопровождению или угроза безопасности охраняемого лица.</p>
+<p>Статья 17.11 УК РО предусматривает ответственность за провокацию государственных служащих при исполнении обязанностей и охраняемого лица в ходе сопровождения, равно как за помеху несению службы.</p>
+<p>Если действия гражданина подпадают под признаки провокации, сотрудник требует их прекратить. Порядок предъявления законных требований указан в примечаниях к ст. 17.11. Если гражданин продолжает провокацию, его действия могут быть квалифицированы по этой статье при наличии остальных признаков состава преступления.</p>
+<p>При наличии оснований для задержания сотрудник руководствуется ст. 30 ФЗ «О ФСО РО» и Процессуальным кодексом РО. Для квалификации необходимы доказательства действий гражданина, предъявленных требований и его реакции на них.</p>
+<p><strong>Статьи УК РО, применимые в зависимости от обстоятельств:</strong></p>
+<ul><li><strong>17.2</strong> · Причинение телесных повреждений или угроза применения насилия в отношении представителя власти при наличии предусмотренных статьёй признаков.</li><li><strong>17.3</strong> · Оскорбление представителя власти.</li><li><strong>17.6</strong> · Неподчинение законным требованиям сотрудника.</li><li><strong>17.11</strong> · Провокация государственных служащих или охраняемого лица, помеха несению службы.</li><li><strong>17.12</strong> · Помеха колонне государственных структур.</li></ul></section>
+<section class="ulo-topic" id="ulo-memo-04-3"><h4>Непосредственная угроза охраняемому лицу</h4><p>При реальной угрозе жизни или здоровью охраняемого лица сотрудники УЛО обеспечивают его безопасность, сообщают о происшествии старшему группы и при необходимости обращаются за содействием к другим подразделениям или ведомствам.</p>
+<p>Статья 35 ФЗ «О ФСО РО» позволяет изменить маршрут, место пребывания или порядок перемещения охраняемого лица в объёме, необходимом для его спасения.</p>
+<p>Основания для задержания и применения физической силы, специальных средств или огнестрельного оружия определены ст. 30–32 ФЗ «О ФСО РО».</p>
+<p>После устранения угрозы сотрудники оценивают возможность продолжения сопровождения.</p></section><button type="button" class="ulo-close" data-ulo-close>Свернуть памятку</button></div></details>
+<details class="ulo-memo-card" name="ulo-memo-library"><summary><span class="ulo-number">05</span><span class="ulo-label"><small>ПАМЯТКА СОТРУДНИКА</small><b>Служебный автотранспорт и организация кортежей</b><span>Служебный транспорт, его назначение и обязанности</span></span><span class="ulo-count">5 разд.</span><span class="ulo-chevron" aria-hidden="true"></span></summary><div class="ulo-body"><nav class="ulo-toc" aria-label="Оглавление памятки 05"><b>Содержание</b><a href="#ulo-memo-05-1" data-ulo-jump="ulo-memo-05-1">1. Основные понятия</a><a href="#ulo-memo-05-2" data-ulo-jump="ulo-memo-05-2">2. Служебный автопарк</a><a href="#ulo-memo-05-3" data-ulo-jump="ulo-memo-05-3">3. Классификация транспорта</a><a href="#ulo-memo-05-4" data-ulo-jump="ulo-memo-05-4">4. Обязанности сотрудников</a><a href="#ulo-memo-05-5" data-ulo-jump="ulo-memo-05-5">5. Схемы кортежей</a></nav><section class="ulo-topic" id="ulo-memo-05-1"><h4>1. Основные понятия</h4><ul><li><strong>Колонна</strong> – порядок движения автомобилей друг за другом.</li></ul>
+<ul><li><strong>Кортеж</strong> – организованная группа из двух и более автомобилей, участвующих в совместной поездке. Порядок их движения определяется схемой сопровождения.</li></ul>
+<ul><li><strong>Шахматный порядок</strong> – построение автомобилей в двух рядах с поочерёдным смещением относительно друг друга.</li></ul>
+<ul><li><strong>Ёлочка</strong> – построение с расположением головного автомобиля по центру, а последующих автомобилей по центральной и боковым линиям.</li></ul>
+<aside class="ulo-note">Порядок построения и состав кортежа изменяются только по распоряжению старшего группы сопровождения.</aside>
+<ul><li><strong>ОЛ</strong> · Охраняемое лицо.</li><li><strong>ГИБДД</strong> · Государственная инспекция безопасности дорожного движения.</li><li><strong>СМП</strong> · Скорая медицинская помощь.</li><li><strong>СГУ</strong> · Сигнальное громкоговорящее устройство.</li><li><strong>ТС</strong> · Транспортное средство.</li></ul></section>
+<section class="ulo-topic" id="ulo-memo-05-2"><h4>2. Служебный автопарк</h4><h5>Aurus Senat</h5>
+<p>Представительский седан стандартной длины. По сравнению с другими моделями Senat имеет более короткий кузов и пассажирское отделение.</p>
+<p>Используется как головной автомобиль кортежа и для сопровождения особо охраняемых объектов государственной охраны (ОООГО), к которым относятся федеральные министры, Председатель Государственной Думы РО, Председатель Верховного Суда РО и заместители федеральных министров, которым предоставлена государственная охрана.</p>
+<h5>Aurus Senat Long</h5>
+<p>Удлинённый седан семейства Senat с увеличенным пассажирским пространством. Используется для сопровождения Вице-премьер-министра РО и при сопровождении других охраняемых лиц, если требуется разместить больше сотрудников.</p>
+<h5>Aurus Senat Limousine</h5>
+<p>Самый длинный автомобиль семейства Senat с увеличенным пассажирским отделением.</p>
+<aside class="ulo-note">Предназначен исключительно для перевозки Премьер-министра РО.</aside>
+<h5>Aurus Komendant</h5>
+<p>Представительский внедорожник с высоким кузовом и увеличенным дорожным просветом. Используется во всех категориях сопровождения для перевозки сотрудников охраны и силовой поддержки кортежа.</p>
+<h5>Aurus Arsenal</h5>
+<p>Минивэн с вместительным пассажирским отделением и высоким кузовом. Используется Управлением специального назначения (УСН) для перевозки личного состава при выполнении служебных задач.</p>
+<h5>Автомобили ГИБДД</h5>
+<p>Патрульные автомобили с ведомственной цветографической схемой, опознавательными надписями и специальным сигнальным оборудованием.</p>
+<h5>Мотоциклы ГИБДД</h5>
+<p>Служебный мототранспорт, оборудованный специальными световыми и звуковыми сигналами.</p>
+<h5>Автомобили СМП</h5>
+<p>Медицинский транспорт для оказания помощи и перевозки пациентов. Отличается медицинской маркировкой и специальным сигнальным оборудованием.</p></section>
+<section class="ulo-topic" id="ulo-memo-05-3"><h4>3. Классификация транспорта</h4><p>В сопровождении может участвовать транспорт ФСО, ГИБДД и СМП. Его назначение определяется поставленной задачей.</p>
+<div class="ulo-entry"><p><strong>Транспорт охраняемого лица</strong></p><p>Перевозка лица, которому предоставлена государственная охрана.</p></div>
+<div class="ulo-entry"><p><strong>Транспорт сопровождения</strong></p><p>Перевозка сотрудников ФСО, задействованных в сопровождении.</p></div>
+<div class="ulo-entry"><p><strong>Транспорт дорожного обеспечения</strong></p><p>Автомобили и мотоциклы ГИБДД для выполнения задач по обеспечению безопасности дорожного движения.</p></div>
+<div class="ulo-entry"><p><strong>Медицинский транспорт</strong></p><p>Медицинское обеспечение и оказание помощи.</p></div>
+<h5>Участие автомобилей и мотоциклов ГИБДД</h5>
+<p>ГИБДД привлекается к сопровождению для обеспечения безопасности дорожного движения, его регулирования и временного ограничения. В совместных мероприятиях могут участвовать патрульные автомобили и мотоциклы.</p>
+<p class="ulo-source">ФЗ «О ФСО РО», ст. 24 и 38.</p>
+<h5>Участие СМП</h5>
+<p>Медицинское сопровождение может потребоваться в следующих случаях:</p>
+<ul><li>наличие медицинских показаний у охраняемого лица;</li><li>проведение мероприятия, требующего медицинского обеспечения;</li><li>согласованный запрос на участие медицинского персонала.</li></ul></section>
+<section class="ulo-topic" id="ulo-memo-05-4"><h4>4. Обязанности сотрудников</h4><h5>Старший группы</h5>
+<p>Организует сопровождение, распределяет обязанности между сотрудниками, согласовывает участие других ведомств и отвечает за выполнение поставленной задачи в пределах своих полномочий.</p>
+<h5>Водитель служебного автомобиля</h5>
+<p>Перед выездом проверяет состояние автомобиля, запас топлива и работоспособность служебного оборудования.</p>
+<p>Во время сопровождения отвечает за управление автомобилем, соблюдение законодательства и выполнение законных распоряжений старшего группы. О повреждениях и неисправностях сообщает старшему группы.</p>
+<p>Применение специальных световых и звуковых сигналов регулируется законодательством и Правилами дорожного движения РО.</p>
+<h5>Сотрудник сопровождения</h5>
+<p>Выполняет порученные задачи, поддерживает служебную связь и сообщает старшему группы об изменениях обстановки, которые влияют на сопровождение. После завершения задачи сотрудники проверяют состояние закреплённого транспорта и служебного имущества.</p></section>
+<section class="ulo-topic" id="ulo-memo-05-5"><h4>5. Схемы кортежей</h4><p class="ulo-empty">Схемы пока не добавлены.</p></section><button type="button" class="ulo-close" data-ulo-close>Свернуть памятку</button></div></details></div></section>
+</div>
 </article><article class="dept-card">
 <div class="dept-code">УСН</div><div><h3>Управление специального назначения</h3>
 <div class="exact-text">Статья 6.3. Управление специального назначения (УСН)
@@ -6158,6 +6314,12 @@ if(docs.length) renderDoc(docs[0]);
       el.classList.toggle("access-hidden",!(session.role==="uk"||session.role==="leadership"));
     });
 
+    page.querySelectorAll("[data-ulo-internal]").forEach(el=>{
+      const visible=session.role==="ulo"||session.role==="leadership";
+      el.classList.toggle("access-hidden",!visible);
+      if(!visible)el.querySelectorAll("details[open]").forEach(d=>d.open=false);
+    });
+
     if(session.role==="leadership"){
       if(title)title.textContent="Подразделения ФСО";
       if(desc)desc.textContent="Задачи и обязанности подразделений ФСО.";
@@ -7756,4 +7918,5 @@ body{font-size:7.2pt;line-height:1.24}
 <script src="./js/административные-ситуации.js?v=20261118-admin-private-1"></script>
 <script id="matte-dock-behaviour">(()=>{const d=document.getElementById('matteDockMenu');if(!d)return;const summary=d.querySelector('summary');document.addEventListener('pointerdown',e=>{if(d.open&&!d.contains(e.target)&&!e.target.closest('.ro-about-modal,.help-modal,#helpModal'))d.open=false;});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.open&&!document.querySelector('#roAboutModal.open,#helpModal.open')){d.open=false;summary.focus();}});})();</script>
 <script id="ro-home-history-script">(()=>{const button=document.getElementById('roHomeHistoryOpen'),modal=document.getElementById('updatesModal');if(!button||!modal)return;button.addEventListener('click',()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';document.getElementById('updatesClose')?.focus();});})();</script>
+<script id="ulo-memo-behaviour">(()=>{const lib=document.querySelector("[data-ulo-internal]");if(!lib)return;lib.addEventListener("click",e=>{const jump=e.target.closest("[data-ulo-jump]");if(jump){e.preventDefault();document.getElementById(jump.dataset.uloJump)?.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});return;}const close=e.target.closest("[data-ulo-close]");if(close){const card=close.closest("details");card.open=false;const summary=card.querySelector("summary");summary.focus({preventScroll:true});summary.scrollIntoView({block:"nearest"});}});})();</script>
 </body></html>
