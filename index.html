@@ -5098,8 +5098,47 @@ let savedTheme='dark';try{savedTheme=localStorage.getItem('fso-theme')||'dark';}
 themeBtn.onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 
 
+function splitReadableParagraphs(value, maxLength=320){
+  const line=String(value||'').trim();
+  if(!line)return [];
+  if(line.length<=maxLength)return [line];
+
+  // Разделяем длинные строки только по естественным границам текста:
+  // окончаниям предложений, пунктам перечня и смысловым частям после двоеточия.
+  let parts=line.split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/);
+  if(parts.length<2){
+    parts=line.split(/(?<=;)\s+(?=(?:\d+(?:\.\d+)*[.)]\s+|[а-яёa-z]\)\s+|[А-ЯЁA-Z]))/i);
+  }
+  if(parts.length<2){
+    parts=line.split(/\s+(?=(?:\d+(?:\.\d+)*[.)]\s+|[а-яёa-z]\)\s+))/i);
+  }
+  if(parts.length<2){
+    const colon=line.indexOf(':');
+    if(colon>12 && colon<150 && colon<line.length-1){
+      parts=[line.slice(0,colon+1),line.slice(colon+1).trim()];
+    }
+  }
+  if(parts.length<2)return [line];
+
+  const paragraphs=[];
+  let current='';
+  for(const rawPart of parts){
+    const part=rawPart.trim();
+    if(!part)continue;
+    const candidate=current?current+' '+part:part;
+    if(current && candidate.length>maxLength){
+      paragraphs.push(current);
+      current=part;
+    }else{
+      current=candidate;
+    }
+  }
+  if(current)paragraphs.push(current);
+  return paragraphs.length?paragraphs:[line];
+}
+
 function cleanLegalDisplayText(text){
-  const raw=String(text||'').replace(/\r/g,'').split('\n');
+  const raw=String(text||'').replace(/\r/g,'').split('\n').flatMap(line=>splitReadableParagraphs(line));
   const out=[]; let buf='';
 
   const tidy=line=>String(line||'')
@@ -5176,6 +5215,7 @@ function cleanRulesDisplayText(text){
   return String(text||'')
     .replace(/\r/g,'')
     .split('\n')
+    .flatMap(line=>splitReadableParagraphs(line))
     .map(line=>String(line||'')
       .replace(/\u00a0/g,' ')
       .replace(/\u00ad|\ufffe/g,'')
