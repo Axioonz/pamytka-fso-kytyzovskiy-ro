@@ -9,6 +9,7 @@ on:
       - "css/правовой-справочник.css"
       - "situations.updated.html"
       - "js/административные-ситуации.js"
+      - "source-register.json"
       - "tests/legal-reference.test.js"
       - "law-sync/check.py"
       - ".github/workflows/legal-reference-check.yml"
@@ -20,6 +21,7 @@ on:
       - "css/правовой-справочник.css"
       - "situations.updated.html"
       - "js/административные-ситуации.js"
+      - "source-register.json"
       - "tests/legal-reference.test.js"
       - "law-sync/check.py"
 
