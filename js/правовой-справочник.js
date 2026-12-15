@@ -36,7 +36,10 @@
   sourceKicker.className="nm-article-kicker";
   const sourceTitle=document.createElement("b");
   sourceHeader.append(sourceKicker,sourceTitle);
-  content.append(sourceHeader,article);
+  const sourceTabs=document.createElement("div");
+  sourceTabs.className="nm-source-tabs";
+  sourceTabs.setAttribute("aria-label","Нормы, указанные в основании");
+  content.append(sourceHeader,sourceTabs,article);
   grid.append(content);
   form.after(grid);
   const relatedWrap=document.createElement("section");
@@ -88,12 +91,33 @@
   function label(item){
     const d=documents[item.doc];
     if(!item.article)return d?.title||item.doc;
-    return (d?.category==="Правила проекта"?"п. ":"ст. ")+item.article;
+    return (d?.category==="Правила проекта"||item.doc==="pdd"?"п. ":"ст. ")+item.article+(item.chapter?" · гл. "+item.chapter:"");
   }
   function makeArticleList(){
     navArticles.innerHTML='<div class="nm-nav-list">'+
       sourceItems.map(item=>'<button type="button" data-nm-source="'+html(key(item))+'" class="'+(currentSource&&key(currentSource)===key(item)?"active":"")+'" aria-pressed="'+(currentSource&&key(currentSource)===key(item))+'">'+html(label(item))+'<small>'+html(documents[item.doc]?.title||item.doc)+'</small></button>').join("")+'</div>';
   }
+  function paintSourceTabs(){
+    sourceTabs.replaceChildren();
+    sourceTabs.hidden=sourceItems.length<2;
+    if(sourceTabs.hidden)return;
+    for(const item of sourceItems){
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="nm-source-tab"+(currentSource&&key(item)===key(currentSource)?" active":"");
+      button.setAttribute("aria-pressed",String(Boolean(currentSource&&key(item)===key(currentSource))));
+      button.textContent=label(item);
+      button.title=documents[item.doc]?.title||item.doc;
+      button.dataset.nmSource=key(item);
+      sourceTabs.appendChild(button);
+    }
+  }
+  sourceTabs.addEventListener("click",event=>{
+    const button=event.target.closest("[data-nm-source]");
+    if(!button)return;
+    const target=sourceItems.find(item=>key(item)===button.dataset.nmSource);
+    if(target){currentSource=target;paintArticle();}
+  });
   function classifyLines(unit,x,item){
     const lines=unit.text.split("\n");
     const target=(item.doc===x.doc && String(item.article)===String(x.a))?focusReference(x):{parts:new Set(),points:new Set()};
@@ -125,6 +149,7 @@
     const item=currentSource,doc=documents[item.doc];
     sourceKicker.textContent=(doc?.title||"Документ")+(item.chapter?" · глава "+item.chapter:"");
     sourceTitle.textContent=label(item);
+    paintSourceTabs();
     if(!doc){
       article.classList.remove("nm-whole-article");
       article.innerHTML='<div class="nm-article-note">Документ не загружен в памятку.</div>';
@@ -132,8 +157,14 @@
     }
     const unit=findLegalUnit(doc.text,item.article,item.chapter||"");
     if(!unit){
+      const candidates=legalUnits(doc.text).filter(u=>u.num===String(item.article));
+      for(const candidate of candidates){
+        const option={doc:item.doc,article:String(item.article),chapter:candidate.chapter||""};
+        if(!sourceItems.some(existing=>key(existing)===key(option)))sourceItems.push(option);
+      }
+      paintSourceTabs();
       article.classList.remove("nm-whole-article");
-      article.innerHTML='<div class="nm-article-note">Норма не найдена в указанном документе. Проверьте номер и главу.</div>';
+      article.innerHTML='<div class="nm-article-note">'+(candidates.length?"Номер встречается в нескольких главах. Выберите нужную главу выше.":"Норма отсутствует в сохранённой редакции документа. Проверьте номер и источник.")+'</div>';
       activeLineData=[];makePartList();return;
     }
     activeLineData=classifyLines(unit,activeNorm,item);
@@ -175,7 +206,6 @@
       const target={doc:r.doc,article:String(r.article||r.a||""),chapter:r.chapter||"",label:r.label||"",note:r.note||""};
       if(!target.doc||!documents[target.doc])continue;
       if(target.article && seen.has(key(target)))continue;
-      if(target.article && !findLegalUnit(documents[target.doc].text,target.article,target.chapter))continue;
       const k=key(target);if(seen.has(k))continue;seen.add(k);norms.push(target);
     }
     let out="";
