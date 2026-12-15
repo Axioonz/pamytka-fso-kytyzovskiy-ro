@@ -1,0 +1,31 @@
+name: Проверка правового справочника
+
+on:
+  push:
+    paths:
+      - "index.html"
+      - "glass-preview.html"
+      - "js/правовой-справочник.js"
+      - "css/правовой-справочник.css"
+      - "tests/legal-reference.test.js"
+      - ".github/workflows/legal-reference-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "glass-preview.html"
+      - "js/правовой-справочник.js"
+      - "css/правовой-справочник.css"
+      - "tests/legal-reference.test.js"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Проверить статьи, ссылки и синтаксис
+        run: node tests/legal-reference.test.js
