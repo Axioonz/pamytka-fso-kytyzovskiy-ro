@@ -23518,7 +23518,7 @@
     <script>
       const docs = JSON.parse(document.getElementById('docsData').textContent).map(d => ({ ...d, text: Array.isArray(d.text) ? d.text.join('\n') : String(d.text ?? '') }));
       const docMap = Object.fromEntries(docs.map(d => [d.id, d]));
-      let currentDoc = null, currentNorm = null;
+      let currentDoc = null, currentNorm = null, currentDocDisplay = '';
       const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
       function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
       function rx(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
@@ -23616,7 +23616,7 @@
               .replace(/\s+([)\]])/g, '$1')
               .replace(/\b(РО|ФСО|ФСБ|МВД|ГИБДД|СК|УК|КоАП|ПК)(?=[а-яё])/g, '$1 ')
               .trim();
-          const isForumJunk = line => line === 'А'
+          const isForumJunk = line => /^(?:Сегодня|Вчера)\s+в\s+\d{1,2}:\d{2}$/i.test(line) || line === 'А'
               || /^<PARSED TEXT FOR PAGE:/i.test(line)
               || /^ГЛАВНАЯ\s+ФОРУМ\s+ЧТО\s+НОВОГО\s+ПОЛЬЗОВАТЕЛИ/i.test(line)
               || /^(?:Поделиться|Закладки|Следить|Предыдущая тема|Следующая тема)$/i.test(line);
@@ -23712,37 +23712,42 @@
               .join('\n')
               .trim();
       }
+      /* Номера статей повторяются в разных главах. Ищем с учётом главы. */
       function legalUnits(text) {
-          const lines = String(text || '').split('\n');
+          const lines = String(text || '').replace(/\r/g, '').split('\n');
           const hasArticles = lines.some(l => /^Статья\s+\d/i.test(l.trim()));
           const units = [];
           let chapter = '', section = '';
+          const close = index => {
+              if (units.length && units[units.length - 1].end === undefined)
+                  units[units.length - 1].end = index;
+          };
           for (let i = 0; i < lines.length; i++) {
               const t = lines[i].trim();
               const ch = t.match(/^Глава\s+([IVXLCDM\d]+)(?:\.|\s|$)/i);
               const se = t.match(/^Раздел\s+([IVXLCDM\d]+)(?:\.|\s|$)/i);
               if (ch || se) {
-                  if (units.length && units[units.length - 1].end === undefined)
-                      units[units.length - 1].end = i;
-                  if (ch)
-                      chapter = ch[1].toUpperCase();
-                  if (se) {
-                      section = se[1].toUpperCase();
-                      chapter = '';
-                  }
+                  close(i);
+                  if (se) { section = se[1].toUpperCase(); chapter = ''; }
+                  if (ch) chapter = ch[1].toUpperCase();
                   continue;
               }
-              const m = hasArticles ? t.match(/^Статья\s+(\d+(?:\.\d+)*)(?:\.)?(?=\s|$)/i) : t.match(/^(?:Пункт\s+)?(\d+(?:\.\d+)+)(?:\.)?\s/i);
-              if (!m)
-                  continue;
-              if (units.length && units[units.length - 1].end === undefined)
-                  units[units.length - 1].end = i;
-              units.push({ num: m[1], chapter: chapter || section, section, start: i, heading: t, kind: hasArticles ? 'ст.' : 'п.' });
+              const m = hasArticles
+                  ? t.match(/^Статья\s+(\d+(?:\.\d+)*)(?:\.(?!\d))?(?=\s|$|\()/i)
+                  : t.match(/^(?:Пункт\s+)?(\d+(?:\.\d+)+)(?:[.)])?(?=\s|$)/i);
+              if (!m) continue;
+              close(i);
+              units.push({num:m[1],chapter:chapter||section,section,start:i,heading:t,kind:hasArticles?'ст.':'п.'});
           }
-          return units.map(u => ({ ...u, end: u.end ?? lines.length, text: lines.slice(u.start, u.end ?? lines.length).join('\n').trim() }));
+          return units.map(u=>({...u,end:u.end??lines.length,text:lines.slice(u.start,u.end??lines.length).join('\n').trim()}));
+      }
+      function legalUnitCandidates(text, num, chapter = '') {
+          const n = String(num ?? '').trim().replace(/\.$/, '');
+          const ch = String(chapter || '').trim().toUpperCase();
+          return legalUnits(text).filter(u => u.num === n && (!ch || u.chapter === ch));
       }
       function findLegalUnit(text, num, chapter = '') {
-          const found = legalUnits(text).filter(u => u.num === String(num) && (!chapter || u.chapter === String(chapter).toUpperCase()));
+          const found = legalUnitCandidates(text, num, chapter);
           return found.length === 1 ? found[0] : null;
       }
       function normReferences(x) { return x.refs?.length ? x.refs : [{ doc: x.doc, a: x.a, chapter: x.chapter || '', label: x.r }]; }
@@ -23773,7 +23778,7 @@
           $('#modalTitle').textContent = x.t;
           $('#modalRef').textContent = (docMap[x.doc]?.title || '') + ' — ' + x.r;
           const pending = normReferences(x).some(r => docMap[r.doc]?.reviewRequired);
-          $('#modalShort').textContent = (pending ? 'Текст основания обновлён. Это пояснение требует повторной сверки. ' : '') + x.s;
+          $('#modalShort').textContent = (pending ? 'Нормативный документ изменился. Пояснение нужно сверить с новой редакцией. ' : '') + x.s;
           $('#modalFormula').innerHTML = x.f ? '<div class="formula"><b>Можно сказать</b><br>' + esc(x.f) + '</div>' : '';
           const refs = normReferences(x);
           $('#modalArticle').innerHTML = refs.map(r => { const d = docMap[r.doc]; const t = d ? extractArticle(d.text, r.a, r.chapter || '') : ''; return '<h3>' + esc(r.label || d?.title || r.doc) + '</h3>' + highlight(t || 'Номер неоднозначен или не найден. Откройте документ и проверьте главу.', x.h); }).join('\n\n');
@@ -23945,6 +23950,7 @@
       });
       function renderDoc(doc) {
           currentDoc = doc;
+          showLawJumpChoices('');
           renderRelatedNorms(doc.id, '', '');
           $('#lawTitle').textContent = doc.title;
           $('#lawCategory').textContent = doc.category;
@@ -23952,17 +23958,18 @@
           const source = document.getElementById('lawSource');
           if (source)
               source.innerHTML = esc(doc.sourceNote || 'Редакция требует проверки.') + (doc.sourceUrl ? ' · <a href="' + esc(doc.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Официальный источник</a>' : '');
-          const display = doc.category === 'Правила проекта' ? cleanRulesDisplayText(doc.text) : cleanLegalDisplayText(doc.text);
-          renderLawText(display, '');
-          $('#articleNav').innerHTML = legalUnits(display).map((u, i) => `<button data-unit="${i}">${esc((u.chapter ? 'гл. ' + u.chapter + ' · ' : '') + u.kind + ' ' + u.num)}</button>`).join('');
-          $$('#articleNav button').forEach(b => b.onclick = () => { const u = legalUnits(display)[Number(b.dataset.unit)]; if (u) {
+          currentDocDisplay = doc.category === 'Правила проекта' ? cleanRulesDisplayText(doc.text) : cleanLegalDisplayText(doc.text);
+          renderLawText(currentDocDisplay, '');
+          const units = legalUnits(currentDocDisplay);
+          $('#articleNav').innerHTML = units.map((u, i) => `<button data-unit="${i}">${esc((u.chapter ? 'гл. ' + u.chapter + ' · ' : '') + u.kind + ' ' + u.num)}</button>`).join('');
+          $$('#articleNav button').forEach(b => b.onclick = () => { const u = units[Number(b.dataset.unit)]; if (u) {
               renderRelatedNorms(doc.id, u.num, u.chapter);
               focusLawLine($('#lawBody').children[u.start]);
           } });
       }
       function renderLawText(text, q) {
-          text = (currentDoc?.category === 'Правила проекта') ? cleanRulesDisplayText(text) : cleanLegalDisplayText(text);
-          const lines = text.split('\n');
+          // Повторная очистка меняла номера строк.
+          const lines = String(text || '').split('\n');
           const low = (q || '').toLowerCase();
           $('#lawBody').innerHTML = lines.map((line, i) => {
               let v = esc(line);
@@ -24000,20 +24007,56 @@
           if (idx >= 0)
               focusLawLine(lines[idx], 'start');
       }
+      function showLawJumpChoices(message, options = []) {
+          let box = document.getElementById('lawJumpChoices');
+          if (!box) {
+              box = document.createElement('div');
+              box.id = 'lawJumpChoices';
+              box.setAttribute('role', 'status');
+              document.getElementById('lawSource')?.after(box);
+          }
+          if (!box) return;
+          box.innerHTML = message ? '<p>' + esc(message) + '</p>' : '';
+          if (options.length) {
+              const buttons = document.createElement('div');
+              buttons.className = 'law-jump-options';
+              buttons.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
+              for (const unit of options) {
+                  const button = document.createElement('button');
+                  button.type = 'button';
+                  button.className = 'open-full';
+                  button.textContent = unit.kind + ' ' + unit.num + (unit.chapter ? ' · гл. ' + unit.chapter : '');
+                  button.onclick = () => {
+                      box.replaceChildren();
+                      renderRelatedNorms(currentDoc.id, unit.num, unit.chapter);
+                      focusLawLine($('#lawBody').children[unit.start]);
+                  };
+                  buttons.appendChild(button);
+              }
+              box.appendChild(buttons);
+          }
+      }
       function scrollToArticle(num, chapter = '') {
-          if (!currentDoc)
-              return;
-          renderRelatedNorms(currentDoc.id, num, chapter);
-          const nodes = [...$('#lawBody').children];
-          const text = nodes.map(x => x.textContent).join('\n');
-          const u = findLegalUnit(text, num, chapter);
-          if (u) {
-              focusLawLine(nodes[u.start]);
+          if (!currentDoc) return;
+          showLawJumpChoices('');
+          const matches = legalUnitCandidates(currentDocDisplay, num, chapter);
+          if (matches.length === 1) {
+              renderRelatedNorms(currentDoc.id, matches[0].num, matches[0].chapter);
+              focusLawLine($('#lawBody').children[matches[0].start]);
               return;
           }
-          const source = document.getElementById('lawSource');
-          if (source)
-              source.textContent = 'Не удалось однозначно открыть ' + num + (chapter ? ' в главе ' + chapter : '') + '. Выберите нужную главу в списке статей. ' + (currentDoc.sourceNote || '');
+          const all = legalUnitCandidates(currentDocDisplay, num);
+          if (!matches.length && all.length === 1) {
+              showLawJumpChoices('Указанная глава не найдена. Открыта единственная норма с таким номером.');
+              renderRelatedNorms(currentDoc.id, all[0].num, all[0].chapter);
+              focusLawLine($('#lawBody').children[all[0].start]);
+              return;
+          }
+          const options = matches.length ? matches : all;
+          if (options.length)
+              showLawJumpChoices('В документе несколько норм с номером ' + num + '. Выберите главу.', options);
+          else
+              showLawJumpChoices('Норма ' + num + ' отсутствует в сохранённой редакции документа. Проверьте номер и источник.');
       }
       function scrollArticleByOccurrence(num, occ) {
           if (currentDoc)
@@ -24043,13 +24086,13 @@
           return false;
       } }); b.style.display = (!q || searchMatch((d?.title || '') + ' ' + (d?.text || ''), q) || alias) ? 'block' : 'none'; }); };
       $('#lawFind').onclick = () => { if (!currentDoc)
-          return; const q = $('#lawSearch').value.trim(); renderLawText(currentDoc.text, q); if (q) {
+          return; const q = $('#lawSearch').value.trim(); renderLawText(currentDocDisplay, q); if (q) {
           const m = $('#lawBody mark');
           if (m)
               focusLawLine(m.closest('[data-line]') || m, 'center');
       } };
       $('#lawClear').onclick = () => { if (!currentDoc)
-          return; $('#lawSearch').value = ''; renderLawText(currentDoc.text, ''); };
+          return; $('#lawSearch').value = ''; renderLawText(currentDocDisplay, ''); };
       $('#lawSearch').addEventListener('keydown', e => { if (e.key === 'Enter')
           $('#lawFind').click(); });
       if (docs.length)
@@ -26715,7 +26758,7 @@
               update.addEventListener('click', hide);
       })();
     </script>
-    <script src="./js/правовой-справочник.js?v=20261117-law-overlay-1"></script>
+    <script src="./js/правовой-справочник.js?v=20261215-law-reference-2"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"></script>
     <script src="./js/пространства-отделов.js?v=20261125-announcements-1"></script>
     <script src="./js/ro-photos.js?v=20261125-glass-2"></script>
