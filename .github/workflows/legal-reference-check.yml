@@ -8,6 +8,7 @@ on:
       - "js/правовой-справочник.js"
       - "css/правовой-справочник.css"
       - "tests/legal-reference.test.js"
+      - "law-sync/check.py"
       - ".github/workflows/legal-reference-check.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "js/правовой-справочник.js"
       - "css/правовой-справочник.css"
       - "tests/legal-reference.test.js"
+      - "law-sync/check.py"
 
 jobs:
   check:
@@ -29,3 +31,5 @@ jobs:
           node-version: "22"
       - name: Проверить статьи, ссылки и синтаксис
         run: node tests/legal-reference.test.js
+      - name: Проверить синтаксис обновлятора законов
+        run: python3 -m py_compile law-sync/check.py
