@@ -97,6 +97,27 @@
 #normModal #modalArticle.nm-whole-article { box-shadow:none; background:transparent; }
 #normModal #modalArticle .nm-whole-block { display:block; border-left:3px solid var(--accent); border-radius:9px; padding:14px 16px; background:color-mix(in srgb,var(--accent) 13%,var(--panel)); white-space:pre-wrap; line-height:1.8; overflow-wrap:anywhere; }
 
+/* Ссылки на несколько норм внутри одного основания. Боковая панель остаётся скрытой. */
+#normModal .nm-source-tabs {
+  display:flex; flex-wrap:nowrap; gap:7px; overflow-x:auto;
+  padding:10px 15px; border-bottom:1px solid var(--line);
+  scrollbar-width:thin;
+}
+#normModal .nm-source-tabs[hidden] {display:none!important}
+#normModal .nm-source-tab {
+  flex:0 0 auto; max-width:210px;
+  padding:7px 11px; border:1px solid var(--line); border-radius:9px;
+  color:var(--text); background:var(--panel2); cursor:pointer;
+  font-size:11px; line-height:1.35; white-space:nowrap;
+}
+#normModal .nm-source-tab:hover {border-color:var(--accent)}
+#normModal .nm-source-tab.active {border-color:var(--accent); color:var(--accent); background:var(--blue2)}
+#normModal .nm-source-tab:focus-visible {outline:2px solid var(--accent); outline-offset:2px}
+@media(max-width:720px) {
+  #normModal .nm-source-tabs {padding:8px 11px}
+  #normModal .nm-source-tab {max-width:155px;font-size:10px}
+}
+
 /* Поиск по ситуациям: одна внешняя рамка без внутренней обводки поля. */
 .situation-search #localScenarioSearch {
   border: 0;
