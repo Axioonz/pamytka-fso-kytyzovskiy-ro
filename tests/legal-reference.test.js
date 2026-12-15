@@ -109,10 +109,10 @@ for(const m of main.html.matchAll(/<(?:button|a|div|span)\b([^>]*\b(?:data-doc|d
 // Цитаты в сохранённой HTML-выгрузке ситуаций должны совпадать с текстами
 // действующей локальной базы, включая номера и главы. Живой форум здесь не проверяется.
 const situationsHtml=read('situations.updated.html');
-const citationPattern=/<details class="scenario-article"><summary>([\\s\\S]*?)<\\/summary><div class="scenario-article-body"><pre>([\\s\\S]*?)<\\/pre>/g;
+const citationPattern=/<details class="scenario-article"><summary>([\s\S]*?)<\/summary><div class="scenario-article-body"><pre>([\s\S]*?)<\/pre>/g;
 const scenarioCitations=[...situationsHtml.matchAll(citationPattern)];
 assert(scenarioCitations.length>0,'Выгрузка ситуаций не содержит цитат');
-const normalized=s=>String(s).replace(/[\\s\\u00a0]+/g,' ').trim();
+const normalized=s=>String(s).replace(/[\s\u00a0]+/g,' ').trim();
 for(const [index,entry] of scenarioCitations.entries()){
   const title=decode(entry[1]),saved=decode(entry[2]);
   const docId=title.includes('территориях')?'territory':
@@ -121,8 +121,8 @@ for(const [index,entry] of scenarioCitations.entries()){
     title.includes('УК РО')?'uk':
     title.includes('Процессуальный')?'pk':null;
   assert(docId,'Неизвестный источник цитаты '+(index+1)+': '+title);
-  const number=title.match(/ст\\.\\s*(\\d+(?:\\.\\d+)*)/i)?.[1];
-  const chapter=title.match(/гл\\.\\s*([IVXLCDM]+)/i)?.[1]||'';
+  const number=title.match(/ст\.\s*(\d+(?:\.\d+)*)/i)?.[1];
+  const chapter=title.match(/гл\.\s*([IVXLCDM]+)/i)?.[1]||'';
   assert(number,'В цитате нет номера статьи: '+title);
   const found=main.api.legalUnitCandidates(main.map[docId].text,number,chapter);
   assert.equal(found.length,1,'Неоднозначная ссылка в ситуации: '+title);
