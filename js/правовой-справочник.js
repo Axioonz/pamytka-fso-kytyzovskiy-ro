@@ -9,7 +9,7 @@
   if(!modal||!cards.length||!article||!related||typeof findLegalUnit!=="function") return;
 
   const docList=JSON.parse(document.getElementById("docsData").textContent);
-  const documents=Object.fromEntries(docList.map(d=>[d.id,d]));
+  const documents=Object.fromEntries(docList.map(d=>[d.id,{...d,text:Array.isArray(d.text)?d.text.join("\n"):String(d.text??"")}]));
   const html=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   let activeCard=null,activeNorm=null,sourceItems=[],currentSource=null,activeLineData=[];
 
@@ -258,7 +258,7 @@
   "use strict";
   const docsNode=document.getElementById("docsData");
   if(!docsNode || typeof findLegalUnit!=="function" || typeof legalUnits!=="function")return;
-  const documents=Object.fromEntries(JSON.parse(docsNode.textContent).map(d=>[d.id,d]));
+  const documents=Object.fromEntries(JSON.parse(docsNode.textContent).map(d=>[d.id,{...d,text:Array.isArray(d.text)?d.text.join("\n"):String(d.text??"")}]));
   const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const numberPattern=/^\d+(?:\.\d+)*$/;
   const overlay=document.createElement("div");
