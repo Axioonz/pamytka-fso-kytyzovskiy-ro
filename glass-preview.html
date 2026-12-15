@@ -5208,7 +5208,7 @@ document.addEventListener('click',e=>{
 function renderDoc(doc){
   currentDoc=doc;showLawJumpChoices('');renderRelatedNorms(doc.id,'','');$('#lawTitle').textContent=doc.title;$('#lawCategory').textContent=doc.category;
   $$('.doc-btn').forEach(b=>b.classList.toggle('active',b.dataset.doc===doc.id));
-  const source=document.getElementById('lawSource');if(source)source.innerHTML=esc(doc.sourceNote||'Редакция требует проверки.')+(doc.sourceUrl?' · <a href="'+esc(doc.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Официальный источник</a>':'');
+  const source=document.getElementById('lawSource');if(source)source.innerHTML=(doc.reviewRequired?'<strong>Документ требует повторной сверки. </strong>':'')+esc(doc.sourceNote||'Редакция требует проверки.')+(doc.sourceUrl?' · <a href="'+esc(doc.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Официальный источник</a>':'');
   currentDocDisplay=doc.category==='Правила проекта'?cleanRulesDisplayText(doc.text):cleanLegalDisplayText(doc.text);
   renderLawText(currentDocDisplay,'');
   const units=legalUnits(currentDocDisplay);
