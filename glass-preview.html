@@ -4986,7 +4986,7 @@ function cleanRulesDisplayText(text){
 
       function legalUnits(text) {
           const lines = String(text || '').replace(/\r/g, '').split('\n');
-          const hasArticles = lines.some(l => /^Статья\s+\d/i.test(l.trim()));
+          const hasArticles = lines.some(l => /^(?:Статья|СТАТЬЯ)\s+\d/.test(l.trim()));
           const units = [];
           let chapter = '', section = '';
           const close = index => {
@@ -5004,7 +5004,7 @@ function cleanRulesDisplayText(text){
                   continue;
               }
               const m = hasArticles
-                  ? t.match(/^Статья\s+(\d+(?:\.\d+)*)(?:\.(?!\d))?(?=\s|$|\()/i)
+                  ? t.match(/^(?:Статья|СТАТЬЯ)\s+(\d+(?:\.\d+)*)(?:\.(?!\d))?(?=\s|$|\()/)
                   : t.match(/^(?:Пункт\s+)?(\d+(?:\.\d+)+)(?:[.)])?(?=\s|$)/i);
               if (!m) continue;
               close(i);
