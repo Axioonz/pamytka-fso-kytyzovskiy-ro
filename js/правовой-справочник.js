@@ -215,7 +215,7 @@
       ).join("")+'</div></div>';
     }
     if(x.rel)out+='<p class="nm-related-note"><b>Дополнительные ссылки из основания</b> · '+html(x.rel)+'</p>';
-    if(x.scenario)out+='<div class="nm-related-section"><h4>Практическая ситуация</h4><div class="nm-related-list"><button type="button" class="nm-related-link" data-local-scenario="'+html(x.scenario)+'">Открыть порядок действий</button></div></div>';
+    if(x.scenario && window.kutSituationsAuthorized && document.getElementById(x.scenario))out+='<div class="nm-related-section"><h4>Практическая ситуация</h4><div class="nm-related-list"><button type="button" class="nm-related-link" data-local-scenario="'+html(x.scenario)+'">Открыть порядок действий</button></div></div>';
     if(!out)out='<p class="nm-related-note">Дополнительные ссылки не указаны.</p>';
     related.innerHTML=out;
   }
