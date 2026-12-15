@@ -79,7 +79,7 @@
     for(const m of str.matchAll(/ч\.\s*(\d+(?:\.\d+)?(?:\s*[–−-]\s*\d+(?:\.\d+)?)?)/gi))parts.push(...expandNumbers(m[1]));
     for(const m of str.matchAll(/п\.\s*(\d+(?:\.\d+)?(?:\s*[–−-]\s*\d+(?:\.\d+)?)?)/gi)){
       /* "ПДД п. 4.1" и "ПГО п. 1.20" являются самостоятельными пунктами документа. */
-      if(/^(?:ПДД|ПГО)\b/i.test(str))continue;
+      if(/^(?:ПДД|ПГО)(?=\s|[.,:]|$)/i.test(str))continue;
       points.push(...expandNumbers(m[1]));
     }
     return {parts:new Set(parts),points:new Set(points)};
@@ -105,7 +105,7 @@
       if(part)activePart=part[1];
       const selectedPart=Boolean(part&&target.parts.has(part[1]));
       /* ПДД и ПГО нумеруют саму норму как пункт, а не часть внутри статьи. */
-      const unitIsPoint=title && /^(?:ПДД|ПГО)\b/i.test(String(x.r||""))
+      const unitIsPoint=title && /^(?:ПДД|ПГО)(?=\s|[.,:]|$)/i.test(String(x.r||""))
         && item.doc===x.doc && referencesFor(x).some(ref=>ref.article===String(item.article));
       const selectedPoint=Boolean(unitIsPoint||(point&&target.points.has(point[1])&&(!target.parts.size||target.parts.has(activePart)||!activePart)));
       return {line,index,kind:title?"heading":part?"part":point?"point":"text",number:part?.[1]||point?.[1]||"",selectedPart,selectedPoint,selected:selectedPart||selectedPoint};
@@ -113,7 +113,7 @@
   }
   function makePartList(){
     const items=activeLineData.filter(item=>item.kind==="part"||item.kind==="point");
-    const note=items.length?"":'<div class="nm-nav-note">В статье нет отдельно пронумерованных частей или пунктов.</div>';
+    const note=items.length?"":'<div class="nm-nav-note">Нет пронумерованных частей или пунктов.</div>';
     navParts.innerHTML='<hr class="nm-nav-divider">'+note+
       (items.length?'<div class="nm-nav-list">'+items.map(item=>
         '<button type="button" data-nm-line="'+item.index+'" class="'+(item.selected?"nm-focus":"")+'" title="'+html(item.line)+'">'+
@@ -127,13 +127,13 @@
     sourceTitle.textContent=label(item);
     if(!doc){
       article.classList.remove("nm-whole-article");
-      article.innerHTML='<div class="nm-article-note">Документ отсутствует в базе памятки.</div>';
+      article.innerHTML='<div class="nm-article-note">Документ не загружен в памятку.</div>';
       activeLineData=[];makePartList();return;
     }
     const unit=findLegalUnit(doc.text,item.article,item.chapter||"");
     if(!unit){
       article.classList.remove("nm-whole-article");
-      article.innerHTML='<div class="nm-article-note">Не удалось однозначно найти эту статью в сохранённом документе. Проверьте её в разделе «Документы».</div>';
+      article.innerHTML='<div class="nm-article-note">Норма не найдена в указанном документе. Проверьте номер и главу.</div>';
       activeLineData=[];makePartList();return;
     }
     activeLineData=classifyLines(unit,activeNorm,item);
@@ -186,7 +186,7 @@
     }
     if(x.rel)out+='<p class="nm-related-note"><b>Дополнительные ссылки из основания</b> · '+html(x.rel)+'</p>';
     if(x.scenario)out+='<div class="nm-related-section"><h4>Практическая ситуация</h4><div class="nm-related-list"><button type="button" class="nm-related-link" data-local-scenario="'+html(x.scenario)+'">Открыть порядок действий</button></div></div>';
-    if(!out)out='<p class="nm-related-note">Для этого основания дополнительные связи в памятке не указаны.</p>';
+    if(!out)out='<p class="nm-related-note">Дополнительные ссылки не указаны.</p>';
     related.innerHTML=out;
   }
   function openBasisPanel(el){
@@ -198,7 +198,7 @@
     document.getElementById("modalRef").textContent=(documents[x.doc]?.title||"Документ")+" · "+(x.r||"");
     const refs=typeof normReferences==="function"?normReferences(x):[{doc:x.doc,a:x.a,chapter:x.chapter||""}];
     const pending=refs.some(r=>documents[r.doc]?.reviewRequired);
-    summary.textContent=(pending?"Текст основания обновлён. Пояснение требует повторной сверки. ":"")+(x.s||"");
+    summary.textContent=(pending?"Нормативный документ изменился. Пояснение нужно сверить с новой редакцией. ":"")+(x.s||"");
     form.innerHTML=x.f?'<div class="formula"><b>Формулировка</b><p>'+html(x.f)+'</p></div>':"";
     sourceItems=referencesFor(x);
     const primary={doc:x.doc,article:String(x.a||""),chapter:x.chapter||""};
@@ -315,9 +315,11 @@
     return Array.from({length:y-x+1},(_,i)=>[...a.slice(0,-1),String(x+i)].join("."));
   }
   function readNumbers(label){
-    const match=String(label||"").match(/(?:ст(?:атья|атьи|атью)?\.?|п(?:ункт|ункты)?\.?)\s*(\d+(?:\.\d+)*)(?:\s*([–−-]|,)\s*(\d+(?:\.\d+)*))?/i);
+    const match=String(label||"").match(/(?:^|[\s,(])(?:ст(?:атья|атьи|атью)?\.?|п(?:ункт|ункты)?\.?)\s*(\d+(?:\.\d+)*(?:\s*(?:[,;–−—-]|\sи\s)\s*\d+(?:\.\d+)*)*)/i);
     if(!match)return [];
-    return match[2]===","?[match[1],match[3]]:expandRange(match[1],match[3]);
+    const nums=[];
+    for(const m of match[1].matchAll(/(\d+(?:\.\d+)*)(?:\s*[–−—-]\s*(\d+(?:\.\d+)*))?/g))nums.push(...expandRange(m[1],m[2]));
+    return [...new Set(nums)];
   }
   function selectionFor(button,doc){
     const label=button.textContent||"";
@@ -329,7 +331,7 @@
   }
   function references(button,doc){
     const explicit=button.dataset.article||button.dataset.cart||button.dataset.territoryArticle||"";
-    const nums=explicit?[explicit]:readNumbers(button.textContent);
+    const nums=[...new Set([explicit,...readNumbers(button.textContent)].filter(Boolean))];
     const chapter=button.dataset.chapter||button.dataset.cchap||"";
     const seen=new Set(),out=[];
     for(const num of nums){
@@ -361,7 +363,7 @@
   }
   function content(entry){
     const doc=documents[entry.doc],ref=entry.ref,selection=entry.selection;
-    if(!ref.unit)return '<p class="inline-law-empty">Норма не найдена однозначно в сохранённом документе. Проверьте номер статьи и главу.</p>';
+    if(!ref.unit)return '<p class="inline-law-empty">Норма не найдена в указанном документе. Проверьте номер и главу.</p>';
     const raw=doc.category==="Правила проекта"
       ?cleanRulesDisplayText(ref.unit.text)
       :cleanLegalDisplayText(ref.unit.text);
@@ -381,7 +383,7 @@
       if(matches)found=true;
       return '<div class="inline-law-line'+(matches?' inline-law-selected':'')+'">'+escapeHtml(line||" ")+'</div>';
     }).join("");
-    return (found?"":'<p class="inline-law-warning">Указанная часть или пункт не найдены. Ниже приведён полный текст без выделения.</p>')+rows;
+    return (found?"":'<p class="inline-law-warning">Указанная часть или пункт не найдены. Показан полный текст нормы.</p>')+rows;
   }
   function render(){
     const current=entries[active],doc=documents[current.doc],ref=current.ref;
