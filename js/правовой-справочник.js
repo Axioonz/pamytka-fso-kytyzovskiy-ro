@@ -363,19 +363,24 @@
     const explicit=button.dataset.article||button.dataset.cart||button.dataset.territoryArticle||"";
     const nums=[...new Set([explicit,...readNumbers(button.textContent)].filter(Boolean))];
     const chapter=button.dataset.chapter||button.dataset.cchap||"";
+    const allUnits=legalUnits(doc.text);
     const seen=new Set(),out=[];
+    const appendUnit=(num,unit)=>{
+      const key=unit.chapter+":"+num;
+      if(!seen.has(key)){seen.add(key);out.push({num,chapter:unit.chapter||"",unit});}
+    };
     for(const num of nums){
       if(!numberPattern.test(num))continue;
-      const candidates=legalUnits(doc.text).filter(u=>u.num===num&&(!chapter||u.chapter===chapter.toUpperCase()));
-      // При повторении номера в разных главах предлагаем точный выбор, а не берём первый.
+      const all=allUnits.filter(u=>u.num===num);
+      const candidates=all.filter(u=>!chapter||u.chapter===chapter.toUpperCase());
       if(!candidates.length){
-        const k=chapter+":"+num;
-        if(!seen.has(k)){seen.add(k);out.push({num,chapter,missing:true});}
+        // Не подменяем указанную главу другой: предлагаем выбор только пользователю.
+        out.push({num,chapter,missing:true,hasAlternatives:all.length>0});
+        for(const unit of all)appendUnit(num,unit);
       }else{
-        for(const unit of candidates){
-          const k=unit.chapter+":"+num;
-          if(!seen.has(k)){seen.add(k);out.push({num,chapter:unit.chapter||"",unit});}
-        }
+        if(candidates.length>1)
+          out.push({num,chapter,choose:true});
+        for(const unit of candidates)appendUnit(num,unit);
       }
     }
     return out.slice(0,18);
@@ -393,7 +398,10 @@
   }
   function content(entry){
     const doc=documents[entry.doc],ref=entry.ref,selection=entry.selection;
-    if(!ref.unit)return '<p class="inline-law-empty">Норма не найдена в указанном документе. Проверьте номер и главу.</p>';
+    if(!ref.unit){
+      const message=ref.choose?"Этот номер встречается в нескольких главах. Выберите нужную вкладку выше.":ref.hasAlternatives?"В указанной главе норма не найдена. Выберите другую главу во вкладках выше.":"Норма отсутствует в сохранённой редакции документа. Проверьте номер и источник.";
+      return '<p class="inline-law-empty">'+escapeHtml(message)+'</p>';
+    }
     const raw=doc.category==="Правила проекта"
       ?cleanRulesDisplayText(ref.unit.text)
       :cleanLegalDisplayText(ref.unit.text);
