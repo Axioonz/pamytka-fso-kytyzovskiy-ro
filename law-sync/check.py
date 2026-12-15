@@ -169,22 +169,59 @@ def affected(deps,docid,diffs):
     keys={x[k] for x in diffs for k in ('old','new') if k in x};all_changed=any(x.get('all') for x in diffs)
     return [x for x in deps if any(r['doc']==docid and (all_changed or not r.get('a') or any(k.split(':')[-1]==r.get('a') and (not r.get('chapter') or k.split(':')[0]==r['chapter']) for k in keys)) for r in x['refs'])]
 def commit(db,tree,report,memo):
-    olddb=DATA.read_text(encoding='utf8');oldmemo=memo.read_text(encoding='utf8')
-    stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ');folder=BASE/'backups'/stamp;folder.mkdir(parents=True)
-    atomic(folder/'laws.json',olddb);atomic(folder/'index.html',oldmemo)
-    docs=json.loads(tree.get_element_by_id('docsData').text);records={d['id']:d for d in db['documents']}
+    olddb=DATA.read_text(encoding='utf8')
+    oldmemo=memo.read_text(encoding='utf8')
+    preview=memo.with_name('glass-preview.html')
+    oldpreview=preview.read_text(encoding='utf8') if preview.exists() else None
+    stamp=dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
+    folder=BASE/'backups'/stamp
+    folder.mkdir(parents=True)
+    atomic(folder/'laws.json',olddb)
+    atomic(folder/'index.html',oldmemo)
+    if oldpreview is not None:
+        atomic(folder/'glass-preview.html',oldpreview)
+
+    docs=json.loads(tree.get_element_by_id('docsData').text)
+    records={d['id']:d for d in db['documents']}
+    checked={x['id'] for x in report['documents']}
     for d in docs:
         fresh=records.get(d['id'])
-        if fresh and d['id'] in {x['id'] for x in report['documents']}:
-            d['text']=fresh['text'];d['sourceUrl']=fresh['url'];d['sourceCheckedAt']=fresh['checkedAt']
+        if fresh and d['id'] in checked:
+            d['text']=fresh['text']
+            d['sourceUrl']=fresh['url']
+            d['sourceCheckedAt']=fresh['checkedAt']
             d['sourceNote']='Последняя успешная локальная проверка: '+fresh['checkedAt']+('. Пояснения требуют ручной сверки.' if d.get('reviewRequired') or d['id'] in report['changedDocuments'] else '.')
-            if d['id'] in report['changedDocuments']:d['reviewRequired']=True
-    tree.get_element_by_id('docsData').text=json.dumps(docs,ensure_ascii=False).replace('</script','<\\/script')
-    tree.get_element_by_id('lawSyncData').text=json.dumps(dict(checkedAt=report['checkedAt'],pending=db['pending'],errors=report['errors']),ensure_ascii=False).replace('</script','<\\/script')
+            if d['id'] in report['changedDocuments']:
+                d['reviewRequired']=True
+
+    docs_json=json.dumps(docs,ensure_ascii=False).replace('</script','<\\/script')
+    status_json=json.dumps(dict(checkedAt=report['checkedAt'],pending=db['pending'],errors=report['errors']),ensure_ascii=False).replace('</script','<\\/script')
+    tree.get_element_by_id('docsData').text=docs_json
+    tree.get_element_by_id('lawSyncData').text=status_json
+
+    def replace_script_json(page,script_id,contents):
+        marker=re.compile(r'(<script\b[^>]*\bid="'+re.escape(script_id)+r'"[^>]*>)(.*?)(</script>)',re.I|re.S)
+        match=marker.search(page)
+        if not match:
+            raise ValueError('В предварительном интерфейсе отсутствует '+script_id)
+        return page[:match.start(2)]+contents+page[match.end(2):]
+
+    updated_preview=None
+    if oldpreview is not None:
+        updated_preview=replace_script_json(oldpreview,'docsData',docs_json)
+        updated_preview=replace_script_json(updated_preview,'lawSyncData',status_json)
     try:
-        write(DATA,db);atomic(memo,'<!DOCTYPE html>\n'+html.tostring(tree,encoding='unicode'))
+        write(DATA,db)
+        atomic(memo,'<!DOCTYPE html>\n'+html.tostring(tree,encoding='unicode'))
+        if updated_preview is not None:
+            atomic(preview,updated_preview)
     except Exception:
-        atomic(DATA,olddb);atomic(memo,oldmemo);raise
+        atomic(DATA,olddb)
+        atomic(memo,oldmemo)
+        if oldpreview is not None:
+            atomic(preview,oldpreview)
+        raise
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--login',action='store_true');ap.add_argument('--browser',action='store_true');ap.add_argument('--id');args=ap.parse_args();cfg=config()
     if args.login:login(cfg,args.browser);return
