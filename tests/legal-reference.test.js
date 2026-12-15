@@ -55,6 +55,15 @@ function auditPage(filename){
 }
 const main=auditPage('index.html');
 const preview=auditPage('glass-preview.html');
+for(const doc of main.docs){
+  const copy=preview.map[doc.id];
+  assert(copy,'В предварительном интерфейсе отсутствует документ '+doc.id);
+  assert.equal(copy.text,doc.text,'Устаревший текст документа в предварительном интерфейсе: '+doc.id);
+  assert.equal(copy.sourceCheckedAt,doc.sourceCheckedAt,
+    'Не совпадает дата проверки документа: '+doc.id);
+  assert.equal(copy.reviewRequired,doc.reviewRequired,
+    'Не совпадает отметка о необходимости сверки: '+doc.id);
+}
 const overlay=read('js/правовой-справочник.js');
 assert.doesNotThrow(()=>new vm.Script(overlay),'Ошибка JavaScript в правовом справочнике');
 assert.equal((overlay.match(/Array\.isArray\(d\.text\)/g)||[]).length,2,
