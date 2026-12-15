@@ -8,5 +8,15 @@
   "localSyncEndToEnd": "passed",
   "expiredSessionPreservesBase": "passed",
   "writeFailureRollback": "passed",
-  "liveAuthorizedHttp": "requires user first login"
+  "liveAuthorizedHttp": "requires user first login",
+  "contentAuditDate": "2026-12-15",
+  "currentGroundCards": 148,
+  "currentLegalDocuments": 37,
+  "sourceRegistryDocuments": 37,
+  "previewGroundCardsMatchMain": true,
+  "offlineScenarioCards": 5,
+  "offlineScenarioCitations": 28,
+  "offlineScenarioCitationsMatchLocalDocs": true,
+  "liveForumEditorialAudit": "not verified",
+  "liveRestrictedScenarioAudit": "not verified; stored in Supabase"
 }
