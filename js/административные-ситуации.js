@@ -92,10 +92,13 @@
     if (!target || !window.kutSituationsAuthorized) return;
     const id = target.dataset.localScenario || "scenario-" + target.dataset.jumpSituation;
     const card = document.getElementById(id);
-    if (card) {
-      card.classList.add("open");
-      card.querySelector(".scenario-head")?.setAttribute("aria-expanded", "true");
-    }
+    if (!card) return;
+    // Open the restricted section only after the access check and a valid target.
+    event.preventDefault();
+    if (typeof window.showPage === "function") window.showPage("situations");
+    card.classList.add("open");
+    card.querySelector(".scenario-head")?.setAttribute("aria-expanded", "true");
+    card.scrollIntoView({ block: "start" });
   });
   check();
 })();
