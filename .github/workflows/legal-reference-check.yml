@@ -7,6 +7,8 @@ on:
       - "glass-preview.html"
       - "js/правовой-справочник.js"
       - "css/правовой-справочник.css"
+      - "situations.updated.html"
+      - "js/административные-ситуации.js"
       - "tests/legal-reference.test.js"
       - "law-sync/check.py"
       - ".github/workflows/legal-reference-check.yml"
@@ -16,6 +18,8 @@ on:
       - "glass-preview.html"
       - "js/правовой-справочник.js"
       - "css/правовой-справочник.css"
+      - "situations.updated.html"
+      - "js/административные-ситуации.js"
       - "tests/legal-reference.test.js"
       - "law-sync/check.py"
 
