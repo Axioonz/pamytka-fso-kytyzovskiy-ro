@@ -75,7 +75,7 @@ const parser=vm.runInNewContext(overlay.slice(overlay.indexOf('function expandNu
   overlay.indexOf('function focusReference(x)'))+'\n({referencesFor})');
 const cards=[...main.html.matchAll(/<button\b[^>]*\bdata-norm="([^"]*)"[^>]*>/g)]
   .map(m=>JSON.parse(decode(m[1])));
-const previewCards=[...preview.html.matchAll(/<button\\b[^>]*\\bdata-norm="([^"]*)"[^>]*>/g)]
+const previewCards=[...preview.html.matchAll(/<button\b[^>]*\bdata-norm="([^"]*)"[^>]*>/g)]
   .map(m=>JSON.parse(decode(m[1])));
 assert.deepEqual(previewCards,cards,'Карточки правового справочника в предпросмотре и основной версии расходятся');
 const sourceRegistry=JSON.parse(read('source-register.json'));
